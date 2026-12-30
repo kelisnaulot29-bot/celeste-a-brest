@@ -76,12 +76,12 @@ body.tac #mini{bottom:auto;top:calc(112px + var(--sat));width:112px}body.tac #vi
 <div id="titre">
   <h1>Celeste<br>à Brest</h1>
   <p>Vis ta vie à Brest : un café en terrasse, un petit boulot, une tenue neuve. Ou fais des bêtises, et assume. Toute la ville est ouverte.</p>
-  <p style="font-size:.85em;opacity:.85">Gratuit, rien à installer. Premier chargement d’environ 30 Mo : mieux vaut être en Wi-Fi.</p>
+  <p style="font-size:.85em;opacity:.85">Gratuit, rien à installer. Premier chargement d’environ 40 Mo : mieux vaut être en Wi-Fi.</p>
   <div class="keys" id="aide">
     <span><kbd>ZQSD</kbd>ou flèches : bouger</span><span><kbd>Souris</kbd>regarder</span><span><kbd>E</kbd>parler, entrer, s’asseoir, monter</span><span><kbd>Maj</kbd>courir</span><span><kbd>Espace</kbd>sauter, frein à main</span><span><kbd>Clic</kbd>ou F : frapper</span><span><kbd>C</kbd>changer de tenue</span><span><kbd>M</kbd>carte</span><span><kbd>I</kbd>sac d’achats</span><span><kbd>V</kbd>danser</span><span><kbd>R</kbd>radio</span>
   </div>
   <div class="row"><button id="jouer" disabled>Chargement de Brest…</button><button id="neuf" class="alt" hidden>Nouvelle partie</button></div>
-  <small>Plan de la ville : © les contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps Foundation</a>. Relief et arbres : IGN, RGE ALTI et LiDAR HD. Arbres, arrêts, mobilier urbain et hauteurs : Brest métropole (<a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte 2.0</a>). Personnages : <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a> (<a href="LICENCE-ROCKETBOX.txt">licence MIT</a>). Mouvements : Rocketbox et Quaternius. Voitures : Mint. Ciels et matières : Poly Haven, ambientCG. Tous libres (CC0).</small>
+  <small>Plan de la ville : © les contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps Foundation</a>. Relief et arbres : IGN, RGE ALTI et LiDAR HD. Arbres, arrêts, mobilier urbain et hauteurs : Brest métropole (<a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte 2.0</a>). Façades : photos de rue de Brest métropole, <a href="https://panoramax.fr">Panoramax</a> (Licence Ouverte 2.0). Personnages : <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a> (<a href="LICENCE-ROCKETBOX.txt">licence MIT</a>). Mouvements : Rocketbox et Quaternius. Voitures : Mint. Ciels et matières : Poly Haven, ambientCG. Tous libres (CC0).</small>
 </div>
 <div id="jeu" hidden>
   <canvas id="mini" class="hud" width="392" height="392"></canvas>
@@ -100,11 +100,14 @@ body.tac #mini{bottom:auto;top:calc(112px + var(--sat));width:112px}body.tac #vi
 <div id="pause" hidden><h2>Pause</h2><div class="keys" id="aide2"></div><p>Tenue de Celeste</p><div class="row" id="tenues"></div><div class="row"><button id="reprendre">Reprendre</button><button id="son" class="alt">Son : activé</button><button id="sang" class="alt">Sang : oui</button></div></div>
 <script src="js/three.js"></script>
 <script src="js/formes.js"></script>
+<script src="js/rendu.js"></script>
 <script src="js/gens.js"></script>
 <script src="js/boutiques.js"></script>
 <script src="js/ville.js"></script>
+<script src="js/facades.js"></script>
 <script src="js/decor.js"></script>
 <script src="js/foule.js"></script>
+<script src="js/physique.js"></script>
 <script src="js/rue.js"></script>
 <script src="js/dedans.js"></script>
 <script src="js/jeu.js"></script>

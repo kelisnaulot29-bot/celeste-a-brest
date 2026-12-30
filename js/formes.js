@@ -56,18 +56,18 @@ const NOISE = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32)
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}`;
 const SKY = { tA: { value: null }, tB: { value: null }, mx: { value: 0 }, rA: { value: 0 }, rB: { value: 0 }, kA: { value: 1 }, hor: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sun: { value: new V3(0, 1, 0) }, time: { value: 0 }, night: { value: 0 }, sol: { value: 0 } };
-/* vrais ciels photographiés, enregistrés en racine(c/(1+c)) */
-const CIELG = `uniform sampler2D tA,tB;uniform float mx,rA,rB,kA,time,night,sol;uniform vec3 hor,sunC,sun;
-vec3 lit(sampler2D t,vec3 v,float r){vec2 u=vec2(fract((atan(v.x,v.z)+r)/6.2831853+.5),.5+asin(clamp(v.y,-1.,1.))/3.14159265);vec3 e=texture2D(t,u).rgb;e*=e;return e/(1.001-min(e,vec3(.985)));}
-vec3 ciel(vec3 v){v.y=max(v.y,.004);v=normalize(v);vec3 c=lit(tA,v,rA);if(mx>.003)c=mix(c,lit(tB,v,rB),mx);return c*kA;}`;
+/* le ciel est calculé dans rendu.js puis relu ici : deux panoramas de la voûte qui se fondent */
+const CIELG = `uniform sampler2D tA,tB;uniform float mx,time,night,sol;uniform vec3 hor,sunC,sun;
+vec3 ciel(vec3 v){v.y=max(v.y,0.);v=normalize(v);vec2 u=vec2(atan(v.x,v.z)/6.2831853+.5,sqrt(asin(clamp(v.y,0.,1.))/1.5707963));return mix(texture2D(tA,u).rgb,texture2D(tB,u).rgb,mx);}`;
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, uniforms: SKY,
   vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
   fragmentShader: `varying vec3 d;${NOISE}${CIELG}
-  void main(){vec3 v=normalize(d),c=ciel(v);float s=max(dot(v,sun),0.);
-  c*=.985+.05*fb(v.xz/(abs(v.y)+.12)*9.)*(1.-night);c+=sunC*(smoothstep(.99985,.99995,s)*14.+pow(s,1400.)*1.6+pow(s,90.)*.12);
-  if(v.y>.02&&night>.01){vec2 g=v.xz/(v.y+.3)*170.;float h=h2(floor(g)),r=length(fract(g)-.5);c+=step(.9962,h)*smoothstep(.32,.05,r)*night*(.4+.6*fract(h*917.))*smoothstep(.02,.25,v.y);}
-  c=mix(c,hor,smoothstep(.055,-.005,v.y)*.75);if(sol>.5&&v.y<0.)c=mix(hor*.55,vec3(.2,.19,.17)*(sunC.r*.5+dot(hor,vec3(.33))*1.1),smoothstep(0.,-.25,v.y));
+  void main(){vec3 v=normalize(d),c=ciel(v);float s=max(dot(v,sun),0.),nu=clamp(1.-dot(c,vec3(.33))*.0,0.,1.);
+  c+=sunC*(smoothstep(.99988,.99996,s)*30.+pow(s,2400.)*1.2+pow(s,220.)*.1);
+  if(v.y>.02&&night>.01){vec2 g=v.xz/(v.y+.3)*170.;float h=h2(floor(g)),r=length(fract(g)-.5);c+=step(.9962,h)*smoothstep(.32,.05,r)*night*(.3+.5*fract(h*917.))*smoothstep(.02,.25,v.y)*smoothstep(.05,.012,dot(c,vec3(.33)));}
+  if(sol>.5)c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(1.01,1.,.985),.7)*1.22;
+  if(sol>.5&&v.y<0.)c=mix(hor*.5,vec3(.17,.16,.145)*(sunC.r*.6+dot(hor,vec3(.33))*1.),smoothstep(0.,-.25,v.y));
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

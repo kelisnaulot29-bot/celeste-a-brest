@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Celeste à Brest : jeu 3D gratuit en ligne</title>
+<meta name="description" content="Joue gratuitement à Celeste à Brest dans ton navigateur : un jeu 3D en monde ouvert dans les vraies rues de Brest. Rien à télécharger, rien à installer.">
+<link rel="canonical" href="https://kelisnaulot29-bot.github.io/celeste-a-brest/">
+<meta property="og:url" content="https://kelisnaulot29-bot.github.io/celeste-a-brest/">
+<meta property="og:title" content="Celeste à Brest">
+<meta property="og:description" content="Joue gratuitement à Celeste à Brest dans ton navigateur : un jeu 3D en monde ouvert dans les vraies rues de Brest. Rien à télécharger, rien à installer.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://kelisnaulot29-bot.github.io/celeste-a-brest/apercu.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Celeste à Brest", "description": "Joue gratuitement à Celeste à Brest dans ton navigateur : un jeu 3D en monde ouvert dans les vraies rues de Brest. Rien à télécharger, rien à installer.", "inLanguage": "fr", "genre": ["Monde ouvert", "Action"], "gamePlatform": "Navigateur web", "applicationCategory": "Game", "operatingSystem": "Tous", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Bowlby+One&display=swap">
+<style>
+:root{--sea:#0b3b44;--ink:#fffaf0;--cire:#ffc928;--bouee:#e8452c;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--sea);color:var(--ink);color-scheme:dark;font:600 16px/1.4 Barlow,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+canvas{display:block}
+#vue{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0}
+h1,h2,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.02;margin:0}
+button{font:700 17px Barlow,"Segoe UI",sans-serif;color:var(--sea);background:var(--cire);border:0;border-radius:6px;min-height:48px;padding:0 26px;cursor:pointer}
+button:hover{background:#ffdb6b}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.alt{background:rgba(255,250,240,.16);color:var(--ink)}button.alt:hover{background:rgba(255,250,240,.28)}
+#titre,#pause{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:16px;padding:calc(24px + var(--sat)) calc(max(5vw,20px) + var(--sar)) calc(28px + var(--sab)) calc(max(5vw,20px) + var(--sal));z-index:5;overflow:auto}
+#titre{background:linear-gradient(to right,rgba(6,38,46,.88) 0,rgba(6,38,46,.62) 38%,rgba(6,38,46,0) 62%)}@media(max-width:800px){#titre{background:linear-gradient(to top,rgba(6,38,46,.94) 0,rgba(6,38,46,.7) 42%,rgba(6,38,46,0) 62%)}}
+#titre h1{font-size:clamp(44px,8vw,88px);text-shadow:0 4px 0 rgba(6,38,46,.55)}
+#titre .keys{max-width:560px}#titre p{margin:0;max-width:44ch;font-size:17px}
+.keys{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px}
+kbd{font:700 14px Barlow,sans-serif;background:var(--ink);color:var(--sea);border-radius:4px;padding:1px 7px;margin-right:5px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+#pause{background:rgba(6,38,46,.8);justify-content:center}#pause h2{font-size:44px}
+.hud{position:fixed;z-index:2;pointer-events:none;text-shadow:0 1px 3px rgba(0,20,26,.85)}
+#mini{left:calc(16px + var(--sal));bottom:calc(16px + var(--sab));width:clamp(120px,21vw,196px);aspect-ratio:1;border-radius:50%;border:4px solid var(--ink);box-shadow:0 3px 14px rgba(0,20,26,.5);background:#2c7683}
+#haut{right:calc(16px + var(--sar));top:calc(12px + var(--sat));text-align:right}
+#argent{font-size:28px}#etoiles{font-size:26px;letter-spacing:3px;height:30px;color:var(--cire)}#heure{font-size:15px}
+#mission{left:calc(16px + var(--sal));top:calc(14px + var(--sat));max-width:min(56vw,380px)}
+#mission b{display:block;font:400 18px/1.15 "Bowlby One",Impact,sans-serif;color:var(--cire)}#mission span{font-size:16px}
+#chrono{display:block;font:400 30px/1.2 "Bowlby One",Impact,sans-serif}
+#zone{right:calc(18px + var(--sar));bottom:calc(18px + var(--sab));font:400 clamp(20px,3.4vw,34px)/1.1 "Bowlby One",Impact,sans-serif;opacity:0;transition:opacity .5s;text-align:right}
+#vitesse{right:calc(18px + var(--sar));bottom:calc(62px + var(--sab));font:400 30px/1 "Bowlby One",Impact,sans-serif}#vitesse small{font:700 15px Barlow,sans-serif}
+#invite{left:50%;bottom:calc(20% + var(--sab));transform:translateX(-50%);background:rgba(6,38,46,.82);border-radius:6px;padding:8px 16px;white-space:nowrap;text-shadow:none}
+#annonce{left:0;right:0;top:27%;text-align:center;padding:0 16px;opacity:0;transition:opacity .35s}
+#annonce b{display:block;font:400 clamp(30px,6.4vw,64px)/1.05 "Bowlby One",Impact,sans-serif}#annonce span{font-size:19px}
+#dialogue{position:fixed;z-index:4;left:50%;bottom:calc(24px + var(--sab));transform:translateX(-50%);width:min(640px,calc(100% - 32px));background:var(--ink);color:#0b2f37;border-radius:8px;padding:16px 20px 12px;cursor:pointer;box-shadow:0 8px 30px rgba(0,20,26,.45)}
+#dialogue b{font:400 18px "Bowlby One",Impact,sans-serif;color:#b92f19}#dialogue p{margin:4px 0 8px;font-size:18px;min-height:50px}#dialogue small{font-size:14px;color:#3f626a}
+#carte{position:fixed;inset:0;z-index:4;background:rgba(6,38,46,.93);display:grid;place-items:center;padding:16px}#carte canvas{max-width:100%;max-height:calc(100% - 40px);border-radius:8px}
+#carte p{margin:0}
+#degats{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:inset 0 0 120px 30px #c22a1c}
+#jauges{left:50%;top:calc(14px + var(--sat));transform:translateX(-50%);display:grid;gap:7px;width:clamp(150px,24vw,300px)}
+.jauge b{display:block;font-size:13px;line-height:1.2}.jauge span{display:block;height:12px;border-radius:6px;background:rgba(0,20,26,.6);border:2px solid rgba(255,250,240,.85);overflow:hidden}.jauge i{display:block;height:100%;background:#e23b2e;transition:width .15s}.jauge.endu span{height:9px}.jauge.endu i{background:#ffc928}
+.faible .jauge:first-child span{border-color:#ff8a73}
+#peine{left:50%;top:calc(86px + var(--sat));transform:translateX(-50%);font:400 22px/1.1 "Bowlby One",Impact,sans-serif;white-space:nowrap}
+.bulle{position:fixed;left:0;top:0;z-index:2;pointer-events:none;background:var(--ink);color:#0b2f37;border-radius:8px;padding:5px 11px;font-size:15px;max-width:230px;text-align:center}
+#menu{position:fixed;inset:0;z-index:4;display:grid;place-items:center end;padding:calc(20px + var(--sat)) calc(max(4vw,16px) + var(--sar)) calc(20px + var(--sab)) calc(16px + var(--sal));overflow:auto}
+#menu section{background:rgba(6,38,46,.93);border-radius:10px;padding:22px 22px 24px;width:min(430px,100%);box-shadow:0 10px 40px rgba(0,20,26,.5)}#menu h2{font-size:26px;color:var(--cire)}#menu p{margin:8px 0 14px}#menu div{display:grid;gap:7px}
+#menu button{display:flex;align-items:center;gap:6px;text-align:left;min-height:44px;padding:6px 14px;font-size:16px}#menu button span{flex:1}#menu button em{font-style:normal;color:var(--cire);white-space:nowrap}button:disabled{opacity:.42;cursor:default}
+#suivant{left:50%;bottom:calc(20% + var(--sab));transform:translateX(-50%);background:#1e272c;color:#ffb52e;border-radius:6px;padding:8px 16px;white-space:nowrap;text-shadow:none}
+#titre small{font-size:13px;opacity:.85}a{color:inherit}#pause p{margin:0}button[aria-pressed=true]{background:var(--cire)!important;color:var(--sea)!important}
+#fondu{position:fixed;inset:0;z-index:3;background:#04222a;opacity:0;pointer-events:none;transition:opacity .4s}
+#tactile button{position:fixed;z-index:3;width:68px;height:68px;padding:0;border-radius:50%;background:rgba(6,38,46,.62);color:var(--ink);border:2px solid rgba(255,250,240,.65);font-size:14px;touch-action:none}
+#tAct{right:calc(20px + var(--sar));bottom:calc(150px + var(--sab));background:var(--cire)!important;color:var(--sea)!important}#tJump{right:calc(100px + var(--sar));bottom:calc(112px + var(--sab))}
+#tCoup{right:calc(108px + var(--sar));bottom:calc(196px + var(--sab))}#tactile #tPause{width:48px;height:48px;right:calc(14px + var(--sar));top:calc(108px + var(--sat))}
+#manche{position:fixed;z-index:3;width:116px;height:116px;border-radius:50%;border:3px solid rgba(255,250,240,.6);background:rgba(6,38,46,.35);pointer-events:none}#manche i{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:var(--ink)}
+body.dedans #mini,body.dedans #mission,body.dedans #suivant{visibility:hidden}
+body.tac #mini{bottom:auto;top:calc(112px + var(--sat));width:112px}body.tac #vitesse{bottom:calc(84px + var(--sab))}
+@media(max-width:600px){#jauges{width:46vw;gap:4px}#mission{top:calc(78px + var(--sat));max-width:62vw}body.tac #mini{top:calc(136px + var(--sat))}#titre p{font-size:16px}.keys{font-size:14px}#argent{font-size:22px}#etoiles{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="vue" tabindex="0" aria-label="Vue 3D du jeu"></canvas>
+<div id="titre">
+  <h1>Celeste<br>à Brest</h1>
+  <p>Vis ta vie à Brest : un café en terrasse, un petit boulot, une tenue neuve. Ou fais des bêtises, et assume. Toute la ville est ouverte.</p>
+  <div class="keys" id="aide">
+    <span><kbd>ZQSD</kbd>ou flèches : bouger</span><span><kbd>Souris</kbd>regarder</span><span><kbd>E</kbd>parler, entrer, s’asseoir, monter</span><span><kbd>Maj</kbd>courir</span><span><kbd>Espace</kbd>sauter, frein à main</span><span><kbd>Clic</kbd>ou F : frapper</span><span><kbd>C</kbd>changer de tenue</span><span><kbd>M</kbd>carte</span><span><kbd>I</kbd>sac d’achats</span><span><kbd>V</kbd>danser</span><span><kbd>R</kbd>radio</span>
+  </div>
+  <div class="row"><button id="jouer" disabled>Chargement de Brest…</button><button id="neuf" class="alt" hidden>Nouvelle partie</button></div>
+  <small>Plan de la ville : © les contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps Foundation</a>. Relief et arbres : IGN, RGE ALTI et LiDAR HD. Arbres, arrêts, mobilier urbain et hauteurs : Brest métropole (<a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte 2.0</a>). Personnages : <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a> (<a href="LICENCE-ROCKETBOX.txt">licence MIT</a>). Mouvements : Rocketbox et Quaternius. Voitures : Mint. Ciels et matières : Poly Haven, ambientCG. Tous libres (CC0).</small>
+</div>
+<div id="jeu" hidden>
+  <canvas id="mini" class="hud" width="392" height="392"></canvas>
+  <div id="mission" class="hud"><b id="mNom"></b><span id="mObj"></span><span id="chrono"></span></div>
+  <div id="haut" class="hud"><div id="argent" class="big">0 €</div><div id="etoiles" aria-label="Indice de recherche"></div><div id="heure"></div></div>
+  <div id="jauges" class="hud"><div class="jauge" aria-label="Vie"><b>Vie</b><span><i id="bVie"></i></span></div><div class="jauge endu" aria-label="Endurance"><b>Endurance</b><span><i id="bEndu"></i></span></div></div>
+  <div id="peine" class="hud" hidden></div>
+  <div id="vitesse" class="hud" hidden></div><div id="zone" class="hud"></div>
+  <div id="invite" class="hud" hidden></div><div id="suivant" class="hud" hidden></div><div id="annonce" class="hud" role="status"><b></b><span></span></div>
+  <div id="tactile" hidden><button id="tAct">Action</button><button id="tJump">Sauter</button><button id="tCoup">Coup</button><button id="tPause">Pause</button><div id="manche" hidden><i></i></div></div>
+</div>
+<div id="dialogue" hidden><b></b><p></p><small></small></div>
+<div id="carte" hidden><canvas></canvas><p>Touche M ou clic pour fermer</p></div>
+<div id="menu" hidden><section><h2></h2><p></p><div></div></section></div>
+<div id="fondu"></div><div id="degats"></div>
+<div id="pause" hidden><h2>Pause</h2><div class="keys" id="aide2"></div><p>Tenue de Celeste</p><div class="row" id="tenues"></div><div class="row"><button id="reprendre">Reprendre</button><button id="son" class="alt">Son : activé</button><button id="sang" class="alt">Sang : oui</button></div></div>
+<script src="js/three.js"></script>
+<script src="js/formes.js"></script>
+<script src="js/gens.js"></script>
+<script src="js/boutiques.js"></script>
+<script src="js/ville.js"></script>
+<script src="js/decor.js"></script>
+<script src="js/foule.js"></script>
+<script src="js/rue.js"></script>
+<script src="js/dedans.js"></script>
+<script src="js/jeu.js"></script>
+</body>
+</html>

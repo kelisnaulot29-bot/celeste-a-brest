@@ -36,7 +36,7 @@ kbd{font:700 14px Barlow,sans-serif;background:var(--ink);color:var(--sea);borde
 .hud{position:fixed;z-index:2;pointer-events:none;text-shadow:0 1px 3px rgba(0,20,26,.85)}
 #mini{left:calc(16px + var(--sal));bottom:calc(16px + var(--sab));width:clamp(120px,21vw,196px);aspect-ratio:1;border-radius:50%;border:4px solid var(--ink);box-shadow:0 3px 14px rgba(0,20,26,.5);background:#2c7683}
 #haut{right:calc(16px + var(--sar));top:calc(12px + var(--sat));text-align:right}
-#argent{font-size:28px}#etoiles{font-size:26px;letter-spacing:3px;height:30px;color:var(--cire)}#heure{font-size:15px}
+#argent{font-size:28px}#heure{font-size:15px}
 #mission{left:calc(16px + var(--sal));top:calc(14px + var(--sat));max-width:min(56vw,380px)}
 #mission b{display:block;font:400 18px/1.15 "Bowlby One",Impact,sans-serif;color:var(--cire)}#mission span{font-size:16px}
 #chrono{display:block;font:400 30px/1.2 "Bowlby One",Impact,sans-serif}
@@ -53,7 +53,8 @@ kbd{font:700 14px Barlow,sans-serif;background:var(--ink);color:var(--sea);borde
 #jauges{left:50%;top:calc(14px + var(--sat));transform:translateX(-50%);display:grid;gap:7px;width:clamp(150px,24vw,300px)}
 .jauge b{display:block;font-size:13px;line-height:1.2}.jauge span{display:block;height:12px;border-radius:6px;background:rgba(0,20,26,.6);border:2px solid rgba(255,250,240,.85);overflow:hidden}.jauge i{display:block;height:100%;background:#e23b2e;transition:width .15s}.jauge.endu span,.jauge.faim span{height:9px}.jauge.faim i{background:#7fbf6a}.jauge.endu i{background:#ffc928}
 .faible .jauge:first-child span{border-color:#ff8a73}
-#peine{left:50%;top:calc(86px + var(--sat));transform:translateX(-50%);font:400 22px/1.1 "Bowlby One",Impact,sans-serif;white-space:nowrap}
+#panier{left:calc(16px + var(--sal));bottom:calc(16px + var(--sab));background:rgba(6,38,46,.82);border-radius:8px;padding:10px 14px;text-shadow:none;max-width:min(260px,44vw)}#panier b{color:var(--cire);font-size:19px}#panier ul{margin:4px 0;padding:0;list-style:none;font-size:15px;max-height:24vh;overflow:hidden}#panier small{opacity:.8;font-size:13px}
+#peine{left:50%;top:calc(128px + var(--sat));transform:translateX(-50%);font:400 22px/1.1 "Bowlby One",Impact,sans-serif;white-space:nowrap}
 .bulle{position:fixed;left:0;top:0;z-index:2;pointer-events:none;background:var(--ink);color:#0b2f37;border-radius:8px;padding:5px 11px;font-size:15px;max-width:230px;text-align:center}
 #menu{position:fixed;inset:0;z-index:4;display:grid;place-items:center end;padding:calc(20px + var(--sat)) calc(max(4vw,16px) + var(--sar)) calc(20px + var(--sab)) calc(16px + var(--sal));overflow:auto}
 #menu section{background:rgba(6,38,46,.93);border-radius:10px;padding:22px 22px 24px;width:min(430px,100%);box-shadow:0 10px 40px rgba(0,20,26,.5)}#menu h2{font-size:26px;color:var(--cire)}#menu p{margin:8px 0 14px}#menu div{display:grid;gap:7px}
@@ -68,7 +69,7 @@ kbd{font:700 14px Barlow,sans-serif;background:var(--ink);color:var(--sea);borde
 body.dedans #mini,body.dedans #mission,body.dedans #suivant{visibility:hidden}
 body.tac #mini{bottom:auto;top:calc(112px + var(--sat));width:112px}body.tac #vitesse{bottom:calc(84px + var(--sab))}
 @media(max-height:430px){#tactile #tPause{top:calc(12px + var(--sat));right:calc(116px + var(--sar))}#tactile #tTel{top:calc(12px + var(--sat));right:calc(172px + var(--sar))}#tAct{bottom:calc(120px + var(--sab))}#tJump{bottom:calc(84px + var(--sab))}#tCoup{right:calc(108px + var(--sar));bottom:calc(168px + var(--sab))}body.tac #annonce b,body.tac #annonce h2{font-size:26px!important}}
-@media(max-width:600px){#jauges{width:46vw;gap:4px}#mission{top:calc(78px + var(--sat));max-width:62vw}body.tac #mini{top:calc(136px + var(--sat))}#titre p{font-size:16px}.keys{font-size:14px}#argent{font-size:22px}#etoiles{font-size:20px}}
+@media(max-width:600px){#jauges{width:46vw;gap:4px}#mission{top:calc(78px + var(--sat));max-width:62vw}body.tac #mini{top:calc(136px + var(--sat))}#titre p{font-size:16px}.keys{font-size:14px}#argent{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -77,9 +78,9 @@ body.tac #mini{bottom:auto;top:calc(112px + var(--sat));width:112px}body.tac #vi
 <div id="titre">
   <h1>Celeste<br>à Brest</h1>
   <p>Vis ta vie à Brest : un café en terrasse, un petit boulot, une tenue neuve. Ou fais des bêtises, et assume. Toute la ville est ouverte.</p>
-  <p style="font-size:.85em;opacity:.85">Gratuit, rien à installer. Premier chargement d’environ 60 Mo : mieux vaut être en Wi-Fi.</p>
+  <p style="font-size:.85em;opacity:.85">Gratuit, rien à installer. Premier chargement d’environ 75 Mo : mieux vaut être en Wi-Fi.</p>
   <div class="keys" id="aide">
-    <span><kbd>ZQSD</kbd>ou flèches : bouger</span><span><kbd>Souris</kbd>regarder</span><span><kbd>E</kbd>parler, entrer, s’asseoir, monter</span><span><kbd>Maj</kbd>courir</span><span><kbd>Espace</kbd>sauter, frein à main</span><span><kbd>Clic</kbd>ou F : frapper</span><span><kbd>C</kbd>changer de tenue</span><span><kbd>M</kbd>carte</span><span><kbd>I</kbd>sac d’achats</span><span><kbd>T</kbd>téléphone, ma vie</span><span><kbd>V</kbd>danser</span><span><kbd>R</kbd>radio</span>
+    <span><kbd>ZQSD</kbd>ou flèches : bouger</span><span><kbd>Souris</kbd>regarder</span><span><kbd>E</kbd>parler, entrer, s’asseoir, monter</span><span><kbd>Maj</kbd>courir</span><span><kbd>Espace</kbd>sauter, frein à main</span><span><kbd>Clic</kbd>ou F : frapper</span><span><kbd>C</kbd>changer de tenue</span><span><kbd>M</kbd>carte</span><span><kbd>I</kbd>sac d’achats</span><span><kbd>T</kbd>téléphone, ma vie</span><span><kbd>V</kbd>danser</span><span><kbd>R</kbd>radio</span><span><kbd>B</kbd>ou clic droit : bloquer</span><span><kbd>Espace</kbd>en combat : rouler</span><span><kbd>X</kbd>fumer, éteindre</span><span><kbd>J</kbd>lancer un objet</span>
   </div>
   <div class="row"><button id="jouer" disabled>Chargement de Brest…</button><button id="neuf" class="alt" hidden>Nouvelle partie</button></div>
   <small>Plan de la ville : © les contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps Foundation</a>. Relief et arbres : IGN, RGE ALTI et LiDAR HD. Arbres, arrêts, mobilier urbain et hauteurs : Brest métropole (<a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte 2.0</a>). Sols et toits : photographie aérienne 2023-2024 de Brest métropole (Licence Ouverte 2.0). Façades : photos de rue de Brest métropole, <a href="https://panoramax.fr">Panoramax</a> (Licence Ouverte 2.0). Personnages : <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a> (<a href="LICENCE-ROCKETBOX.txt">licence MIT</a>). Mouvements : Rocketbox et Quaternius. Voitures : Mint. Ciels et matières : Poly Haven, ambientCG. Tous libres (CC0).</small>
@@ -87,9 +88,9 @@ body.tac #mini{bottom:auto;top:calc(112px + var(--sat));width:112px}body.tac #vi
 <div id="jeu" hidden>
   <canvas id="mini" class="hud" width="392" height="392"></canvas>
   <div id="mission" class="hud"><b id="mNom"></b><span id="mObj"></span><span id="chrono"></span></div>
-  <div id="haut" class="hud"><div id="argent" class="big">0 €</div><div id="etoiles" aria-label="Indice de recherche"></div><div id="heure"></div></div>
+  <div id="haut" class="hud"><div id="argent" class="big">0 €</div><div id="heure"></div></div>
   <div id="jauges" class="hud"><div class="jauge" aria-label="Vie"><b>Vie</b><span><i id="bVie"></i></span></div><div class="jauge endu" aria-label="Endurance"><b>Endurance</b><span><i id="bEndu"></i></span></div><div class="jauge faim" aria-label="Appétit"><b>Repas</b><span><i id="bFaim"></i></span></div></div>
-  <div id="peine" class="hud" hidden></div>
+  <div id="panier" class="hud" hidden></div><div id="peine" class="hud" hidden></div>
   <div id="vitesse" class="hud" hidden></div><div id="zone" class="hud"></div>
   <div id="invite" class="hud" hidden></div><div id="suivant" class="hud" hidden></div><div id="annonce" class="hud" role="status"><b></b><span></span></div>
   <div id="tactile" hidden><button id="tAct">Action</button><button id="tJump">Sauter</button><button id="tCoup">Coup</button><button id="tPause">Pause</button><button id="tTel">Tél.</button><div id="manche" hidden><i></i></div></div>
@@ -121,7 +122,14 @@ body.tac #mini{bottom:auto;top:calc(112px + var(--sat));width:112px}body.tac #vi
 <script src="js/fumeurs.js"></script>
 <script src="js/reflets.js"></script>
 <script src="js/dedans.js"></script>
-<script src="js/vie.js"></script>
+<script src="js/produits.js"></script>
+<script src="js/catalogue.js"></script>
+<script src="js/magasin.js"></script>
+<script src="js/salles.js"></script>
+<script src="js/braquage.js"></script>
+<script src="js/velo.js"></script>
+<script src="js/telephone.js"></script>
+<script src="js/vie.js"></script><script src="js/corps.js"></script><script src="js/justice.js"></script><script src="js/lieux.js"></script><script src="js/evenements.js"></script>
 <script src="js/jeu.js"></script>
 </body>
 </html>

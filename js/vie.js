@@ -34,7 +34,7 @@ function majVraieVie(dt) {
   if (VIE.faim < 5) st.vie = Math.max(12, st.vie - dt * 1.9); if (VIE.eveil > 20) st.endu = Math.min(st.endu, 45);
   if (VIE.gps && Math.hypot(VIE.gps.x - P.x, VIE.gps.z - P.z) < 5) { annonce('', `Tu es arrivée : ${VIE.gps.nom}`, 2.4); VIE.gps = null; }
   const J = VIE.job; if (J && VIE.fait !== VIE.jour && jourSem() < 6 && h > J.h0 - 1 && VIE.rap !== VIE.jour) { VIE.rap = VIE.jour; annonce('Travail', `Ton service commence à ${heureTxt(J.h0)}, chez ${J.enseigne}.`, 4); sfx.mot(); }
-  if (VIE.amis.length && (VIE.msg -= dt) < 0) { VIE.msg = 260 + Math.random() * 300; const a = pick(VIE.amis); annonce(`Message de ${a.n}`, pick(['« Un café tout à l’heure ? »', '« Tu as vu les illuminations rue de Siam ? »', '« Il pleut encore. J’adore cette ville. »', '« Je suis au marché de Noël, ça sent la cannelle ! »', '« Alors, ce nouveau boulot ? »']), 4); sfx.mot(); }
+  if (VIE.amis.length && (VIE.msg -= dt) < 0) { VIE.msg = 260 + Math.random() * 300; const a = pick(VIE.amis); recoit(a.n, pick(['Un café tout à l’heure ?', 'Tu as vu les illuminations rue de Siam ?', 'Il pleut encore. J’adore cette ville.', 'Je suis au marché de Noël, ça sent la cannelle !', 'Alors, ce nouveau boulot ?', 'Il paraît que les Vélozef vont plus vite que le tram. On teste ?', 'J’ai fait un far. Il en reste. Enfin, il en restait.'])); }
 }
 function nouveauJour() {
   VIE.jour++; const t = []; if (jourSem() === 0 && VIE.compte >= 50) { const i = Math.round(VIE.compte * .02); VIE.compte += i; t.push(`Intérêts du livret : ${i} €`); } if (VIE.cni === 1 && VIE.jour >= VIE.cniJ) t.push('Ta carte d’identité est prête à la mairie');
@@ -78,7 +78,7 @@ function rencontre(p) {
 }
 function sortie(a) { const f = (t, prix, h, m, txt) => [t, prix, () => fondu(() => { st.heure = (st.heure + h) % 24; a.l = Math.min(10, a.l + 1); moral(m); if (h < 2.5) VIE.faim = Math.min(100, VIE.faim + 20); annonce(`Avec ${a.n}`, txt, 4); sauve(); })]; menu(a.n, `Amitié : ${'●'.repeat(Math.round(a.l / 2))}${'○'.repeat(5 - Math.round(a.l / 2))}`, [f('Prendre un café en ville', 5, 1, 12, 'Une heure passe en cinq minutes.'), f('Se promener au port', 0, 1.5, 10, 'Le vent, les bateaux, et de grands projets.'), f('Aller au cinéma', 9, 2.5, 14, 'Vous avez pleuré tous les deux. Personne ne le saura.'), f('Dîner dans une crêperie', 18, 2, 18, 'Deux complètes et une bolée de cidre.'), ['Retour', 0, telephone]]); }
 /* ---- Le téléphone ---- */
-function telephone() {
+function telephoneAncien() {
   const J = VIE.job, L = LOGES[VIE.logis], et = v => v > 75 ? 'très bon' : v > 50 ? 'bon' : v > 25 ? 'moyen' : 'au plus bas', d = dateVie();
   menu(`${d[0].toUpperCase() + d.slice(1)}, ${heureTxt(Math.floor(st.heure * 6) / 6)}`, `Moral ${et(VIE.moral)}. ${VIE.cni === 2 ? 'Papiers en règle.' : VIE.cni ? `Carte d’identité prête ${dateVie(VIE.cniJ)}.` : 'Pas encore de carte d’identité.'} ${J ? `${J.poste} chez ${J.enseigne}.` : 'Sans emploi.'} Prochain loyer : ${L.loyer} €, ${dateVie(VIE.loyerJ)}.`, [
     ['Aller à la mairie', 0, () => suisLe('Hôtel de ville', ...maiP(0, -6.5))], ['Rentrer chez moi', 0, () => suisLe('Chez toi', MAISON.x, MAISON.z)], [J ? `Aller au travail (${heureTxt(J.h0)} à ${heureTxt(J.h1)})` : 'Aller au travail', 0, () => suisLe(J.enseigne, J.x, J.z), !J],

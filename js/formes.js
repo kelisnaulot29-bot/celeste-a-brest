@@ -86,8 +86,10 @@ const skyMat = new THREE.ShaderMaterial({
   }`
 });
 /* ---- La mer : houle, clapot, écume le long des quais, reflets ---- */
-const RIVE = { tRive: { value: null }, houle: { value: 1 }, goutte: { value: 0 } };
-const ONDEG = `uniform sampler2D tRive;uniform float houle,goutte;
+const RIVE = { tRive: { value: null }, houle: { value: 1 }, goutte: { value: 0 }, rond: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 99, 0)) } };
+const ONDEG = `uniform sampler2D tRive;uniform float houle,goutte;uniform vec4 rond[8];
+/* ronds dans l'eau : x, z, âge, force */
+vec2 ronds(vec2 p){vec2 s=vec2(0.);for(int i=0;i<8;i++){vec4 r=rond[i];if(r.z>7.)continue;vec2 v=p-r.xy;float d=length(v),R=.12+r.z*1.15,l=.16+r.z*.2,e=(d-R)/l;if(abs(e)>3.2)continue;float w=sin(e*4.4)*exp(-e*e)*r.w/(1.+r.z*1.1)*(1.-r.z/7.);w+=sin(d*16.-r.z*13.)*exp(-d*2.6)*exp(-r.z*1.3)*r.w;s+=v/max(d,.02)*w;}return s;}
 float rive(vec2 p){vec2 q=(p-vec2(-1152.,-832.))/vec2(2304.,1664.);vec2 b=abs(q-.5);float r=texture2D(tRive,clamp(q,.002,.998)).r*60.;return max(b.x,b.y)>.499?60.:r;}
 /* x : hauteur, yz : pente, w : agitation perdue au loin */
 vec4 onde(vec2 p,float t,float d,float a){float h=0.,v=0.;vec2 g=vec2(0.);float gr=.6+.8*ns(p*.021+t*.03);
@@ -95,7 +97,7 @@ vec4 onde(vec2 p,float t,float d,float a){float h=0.,v=0.;vec2 g=vec2(0.);float 
   float l=29.;for(int i=0;i<7;i++){float k=6.2832/l,A=l*.0062*a*gr*(i<2?a:1.),f=exp(-pow(d/(l*42.),2.));float x=dot(D[i],p)*k-sqrt(9.81*k)*t+float(i)*1.7+ns(p*.6/l+float(i)*5.)*2.4;float s=sin(x);h+=A*s*f;g+=D[i]*A*k*cos(x)*(1.+.35*s)*f;v+=A*A*k*k*(1.-f*f)*.5;l*=.59;}
   return vec4(h,g,v);}
 vec2 dns(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.),d=30.*f*f*(f*(f-2.)+1.);float a=h2(i),b=h2(i+vec2(1,0)),c=h2(i+vec2(0,1)),e=h2(i+vec2(1,1));return d*(vec2(b-a,c-a)+(a-b-c+e)*u.yx);}
-vec2 rides(vec2 p,float t){mat2 R=mat2(.8,.6,-.6,.8);vec2 q=R*p*vec2(.9,1.5)+vec2(t*.4,-t*.25);vec2 s=dns(q)*R*1.;q=p*vec2(2.1,1.6)-vec2(t*.5,t*.45);s+=dns(q)*.62;q=R*(p*4.3)+vec2(-t*.9,t*.7);s+=(dns(q)*R)*.42;q=p*9.1+vec2(t*1.3,t*1.1);s+=dns(q)*.26;return s;}
+vec2 rides(vec2 p,float t){mat2 R=mat2(.8,.6,-.6,.8);vec2 q=R*p*vec2(.9,1.5)+vec2(t*.4,-t*.25);vec2 s=dns(q)*R*1.;q=p*vec2(2.1,1.6)-vec2(t*.5,t*.45);s+=dns(q)*.62;q=R*(p*4.3)+vec2(-t*.9,t*.7);s+=(dns(q)*R)*.42;q=p*9.1+vec2(t*1.3,t*1.1);s+=dns(q)*.26;return s+ronds(p)*7.;}
 vec2 pluieR(vec2 p,float t){vec2 s=vec2(0.);for(int k=0;k<2;k++){vec2 q=p*(1.6+float(k)*.7)+float(k)*3.3,i=floor(q),f=fract(q)-.5;float r=h2(i+floor(t*1.4+h2(i)*9.)*.37),a=fract(t*1.4+h2(i)*9.);vec2 c=f-(vec2(r,fract(r*7.7))-.5)*.5;float d=length(c),w=sin((d-a*.45)*48.)*smoothstep(.07,.0,abs(d-a*.45))*(1.-a);s+=c/max(d,.01)*w;}return s;}`;
 const waterMat = new THREE.ShaderMaterial({
   uniforms: { ...SKY, ...RIVE, deep: { value: new THREE.Color('#0b2a31') }, fogD: { value: .0022 }, calme: { value: 0 } },

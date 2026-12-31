@@ -48,6 +48,8 @@ function peintCiel(cases) { const N = PANO.n, C = 8, w = PANO.W / C, h = PANO.H 
 function cielEntier() { if (!PANO.a) creePano(); panoM.uniforms.vent.value = SKY.time.value; PANO.i = 0; peintCiel(PANO.n); peintCiel(PANO.n); PANO.pret = true; }
 
 /* ---- Deuxième carte d'ombres, large, pour que la ville garde ses ombres au loin ---- */
+/* un reflet infini noircirait toute une pièce : on borne la lumière de chaque point */
+THREE.ShaderChunk.opaque_fragment = 'outgoingLight = ( any( isnan( outgoingLight ) ) || any( isinf( outgoingLight ) ) ) ? diffuseColor.rgb : min( outgoingLight, vec3( 400. ) );\n' + THREE.ShaderChunk.opaque_fragment;
 { const a = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;', c = THREE.ShaderChunk.lights_fragment_begin;
   if (c.includes(a)) THREE.ShaderChunk.lights_fragment_begin = '#ifdef USE_ALPHATEST\n#define OMBD 1.\n#else\n#define OMBD 0.\n#endif\n' + c.replace(a, `#if ( UNROLLED_LOOP_INDEX == 0 ) && ( NUM_DIR_LIGHT_SHADOWS > 1 )
 		if ( receiveShadow ) { vec4 c0 = vDirectionalShadowCoord[ 0 ]; vec2 q0 = abs( c0.xy / c0.w - .5 ); float k0 = smoothstep( .42, .495, max( q0.x, q0.y ) ), o0 = 1.; if ( k0 < 1. ) o0 = getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, c0 ); if ( k0 > 0. ) o0 = mix( o0, getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ), k0 ); directLight.color *= o0 * smoothstep( .02, .2, dot( nonPerturbedNormal, directLight.direction ) + OMBD ); }
@@ -103,7 +105,7 @@ const finM = pm({ t: null, tA: null, tB: null, tR: null, tD: null, pr: new THREE
     vec2 ax=(.5-sS)*as,m=(u-.5)*as;for(int i=0;i<5;i++){float k=i==0?.35:i==1?.62:i==2?1.05:i==3?1.5:-.4,R=i==0?.035:i==1?.018:i==2?.075:i==3?.13:.05;float d=length(m-ax*k)/R;vec3 tc=i==0?vec3(.4,.9,.5):i==1?vec3(1.,.6,.3):i==2?vec3(.35,.5,1.):i==3?vec3(.6,.35,.9):vec3(.9,.8,.4);c+=sc*tc*V*.022*(smoothstep(1.,.93,d)*(.4+.6*d*d));}}
   if(S.g>.01){vec2 q=(u-S.ba)*as;float r=dot(q,q);c*=1.-min(S.g*1.3,.8)*exp(-r*170.)*(1.-.75*V)*vec3(.55,.95,.6);c+=S.g*(1.-V)*exp(-r*170.)*vec3(.03,.0,.045);}
   c*=expo/.6;
-  c=aces(c);float l=lu(c);c=mix(vec3(l),c,mix(1.16,1.,soir));c=mix(c,c*c*(3.-2.*c),.5);c=mix(c,c*vec3(1.01,1.,.985)+vec3(0.,.002,.008)*(1.-l),1.);
+  c=aces(c);float l=lu(c);{float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sa=(mx-mn)/max(mx,.001);c=max(mix(vec3(l),c,mix(1.2+.3*(1.-sa)*(1.-sa),1.06,soir)),0.);}c=mix(c,c*c*(3.-2.*c),.55);c=mix(c,sqrt(c)*.62,.13*(1.-smoothstep(0.,.35,l))*(1.-soir));c=mix(c,c*vec3(1.01,1.,.985)+vec3(0.,.002,.008)*(1.-l),1.);
   vec2 q=u-.5;c*=1.-dot(q,q)*.42;c=mix(12.92*c,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(vec3(.0031308),c));
   float g=fract(sin(dot(gl_FragCoord.xy+fract(tps)*61.,vec2(12.9898,78.233)))*43758.5453);c+=(g-.5)*.016;gl_FragColor=vec4(c,1.);}`);
 function creePost() {
@@ -129,4 +131,5 @@ function rendre(sc, dt = .016) {
     if (dehors && !mobile && sun.shadow.map && el > -.01 && pluie < .8) { const Q = volM.uniforms; Q.tD.value = D; Q.pr.value = pr; Q.iv.value.copy(cam.matrixWorld); Q.s1.value = sun.shadow.map.texture; Q.m1.value.copy(sun.shadow.matrix); Q.deux.value = sun2?.shadow.map ? 1 : 0; if (sun2?.shadow.map) { Q.s2.value = sun2.shadow.map.texture; Q.m2.value.copy(sun2.shadow.matrix); } Q.dsun.value.copy(sunDir); passe(volM, POST.vo); U.tV.value = POST.vo.texture; U.volK.value = lerp(.5, .1, clamp(el / .55, 0, 1)) * (1 - pluie); } }
   U.t.value = POST.sc.texture; U.tA.value = POST.ao2.texture; U.tB.value = POST.bl[0].texture; U.tR.value = POST.ry.texture; U.px.value.set(1 / w, 1 / h); U.iv.value.copy(cam.matrixWorld); U.cy.value = cam.position.y; U.dehors.value = dehors ? 1 : 0; U.rayK.value = k; U.sunC.value.copy(sun.color).multiplyScalar(sun.intensity); U.tps.value = SKY.time.value; U.pA.value = SKY.tA.value; U.pB.value = SKY.tB.value; U.pmx.value = SKY.mx.value; U.bloom.value = (dehors ? .045 + .07 * st.nuit : .07) / POST.bl.length * 2.2; U.expo.value = dehors ? RENDU.expo : 1; U.fog.value = RENDU.fog; U.soir.value = st.nuit; passe(finM, null);
 }
+finM.uniforms.rond = RIVE.rond;
 const RENDU = { expo: 1, fog: .00042 };

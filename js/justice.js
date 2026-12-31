@@ -83,4 +83,4 @@ function majV8(dt) {
   if (!VIE.ombre && !DEAL.p && VIE.jour > 0 && (st.heure > 20 || st.heure < 5) && Math.random() < dt / 90) { const p = libreP(5, 22); if (p) { VIE.ombre = .5; p.parle = 5; dire(p, 'Psst… Installe Ombre, si tu cherches quelque chose.', 5); VIE.ombre = 1; recoit('Numéro masqué', 'L’application s’appelle Ombre. Efface ce message.'); } }
   if (VIE.amende && VIE.jour > VIE.amendeJ && VIE.amendeJ) { const m = Math.round(VIE.amende * .8); VIE.amende += m; VIE.amendeJ = VIE.jour + 6; recoit('Trésor public', `Amende majorée : vous devez maintenant ${eur(VIE.amende)}.`); }
 }
-function majV8in(dt) { majPoids(dt); majArme(); if (P.fume) eteins(0); if (M3.on) majSallesV8(dt); }
+function majV8in(dt) { majPoids(dt); majArme(); if (P.fume) eteins(0); if (M3.on) { majSallesV8(dt); M3.apres?.(dt); } }

@@ -23,7 +23,7 @@ function creeInterieurs() {
   const S = INT.scene; dome = new THREE.Mesh(new THREE.BoxGeometry(60, 60, 60), domeM); S.add(dome); const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), m = new THREE.MeshBasicMaterial({ map: haloT, color: 0x000000, transparent: true, opacity: .55, depthWrite: false }); for (let i = 0; i < 3; i++) { const o = new THREE.Mesh(g, m); o.position.y = .01; o.scale.setScalar(1.05); S.add(o); ombres.push(o); }
   INT.cle = new THREE.DirectionalLight(0xfff0dd, 1.1); INT.cle.position.set(1.5, 4, 2); S.add(INT.cle);
 }
-function entre(type, d) { // d : { nom, k, qui, but }
+function entre(type, d) { finSeuil(); // d : { nom, k, qui, but }
   fondu(async () => {
     const T = PIECE[type]; INT.on = { type, ...d, t: 0 }; INT.retour = d.retour || [P.x, P.z, P.h + Math.PI]; P.sp = 0; P.mesh.userData.un = null; INT.scene.add(P.mesh); P.mesh.visible = true; if (PRI) PRI.G.visible = type === 'prison'; dome.visible = type !== 'prison';
     if (T) { const tx = INT.env[type] ||= image3('int_' + type, { brut: true }); domeM.uniforms.t.value = tx; domeM.uniforms.s.value.set(T[0], T[2], T[1]); domeM.uniforms.az.value = T[3]; if (!tx.image) await new Promise(r => { const i = setInterval(() => { if (tx.image) { clearInterval(i); r(); } }, 40); }); INT.scene.environment = envDe(INT.scene, type, () => { P.mesh.visible = false; if (vendeur) vendeur.visible = false; ombres.forEach(o => { o.visible = false; }); }); }
@@ -35,7 +35,7 @@ function entre(type, d) { // d : { nom, k, qui, but }
 }
 let enseI = null; const VEND = {}, ENVC = {};
 function envDe(sc, k, cache) { if (ENVC[k]) return ENVC[k]; cache(); const p = new THREE.PMREMGenerator(renderer), r = p.fromScene(sc, .02, .1, 100).texture; p.dispose(); return ENVC[k] = r; }
-function sors(f) { const I = INT.on; if (!I) return; fondu(() => { INT.on = null; document.body.classList.remove('dedans'); if (vendeur) { INT.scene.remove(vendeur); vendeur = null; } scene.add(P.mesh); P.mesh.userData.un = null; const r = INT.retour; place(...poser(r[0], r[1], .4, false), r[2]); $('peine').hidden = true; f?.(); }); }
+function sors(f) { const I = INT.on; if (!I) return; fondu(() => { INT.on = null; document.body.classList.remove('dedans'); if (vendeur) { INT.scene.remove(vendeur); vendeur = null; } scene.add(P.mesh); P.mesh.userData.un = null; const r = INT.retour; place(...poser(r[0], r[1], .4, false), r[2]); $('peine').hidden = true; const pt = INT.porte; INT.porte = null; f?.(); if (pt && st.mode === 'jeu' && Math.hypot(P.x - pt.fx, P.z - pt.fz) < 3) sortSeuil(pt); }); }
 function pasDedans(dt) {
   if (INT.on.type === 'm3') return pasMagasin(dt);
   const I = INT.on, pr = I.type === 'prison', a = axes(), act = hit('KeyE'); I.t += dt; P.cd -= dt; P.garde -= dt; if (hit('coup') && P.cd <= 0) { P.cd = .5; P.garde = 2; geste(P.mesh, pick(['u_Punch_Jab', 'u_Punch_Cross']), { v: 1.9, fondu: .06 }); sfx.vent(); } let v = 0, inv = '';
@@ -57,10 +57,10 @@ const poseI = (p, t) => { INT.on.pose = p; INT.on.poseT = INT.on.pose0 = t; };
 const banque = n => /cr[ée]dit|banque|bnp|cic|lcl|caisse|assurance|société générale|finance|immobilier/i.test(n), hotel = n => /h[ôo]tel|ibis|mercure|nomad/i.test(n), peche = n => /coiff|beaut|institut/i.test(n);
 const VETS = { 5: 65, 6: 75, 7: 95 };
 function pousse(p) { // on passe la porte
-  if (!VIE.client && !st.etoiles && auTravail(p)) return; const n = p.nom, k = p.k; if (st.etoiles && (agents.some(a => a.on && Math.hypot(a.x - P.x, a.z - P.z) < 18) || polices.some(a => Math.hypot(a.x - P.x, a.z - P.z) < 30))) return annonce('', 'La police te voit : impossible de te cacher ici.', 2.2); const h = st.heure, tard = banque(n) ? jourSem() === 6 || h < 9 || h > 18 : k === 2 ? h > 2 && h < 7 : k === 0 ? h < 7 || h > 23.5 : k !== 4 && (h < 8.5 || h > 20); if (tard) return annonce(n, 'Fermé à cette heure-ci', 2.4);
+  if (!VIE.client && !st.etoiles && auTravail(p)) return; const n = p.nom, k = p.k; if (st.etoiles && (agents.some(a => a.on && Math.hypot(a.x - P.x, a.z - P.z) < 18) || polices.some(a => Math.hypot(a.x - P.x, a.z - P.z) < 30))) return annonce('', 'La police te voit : impossible de te cacher ici.', 2.2); const h = st.heure, tard = banque(n) ? jourSem() === 6 || h < 9 || h > 18 : k === 2 ? h > 2 && h < 7 : k === 0 ? h < 7 || h > 23.5 : k !== 4 && (h < 8.5 || h > 20); if (tard) { const v = vantDe(p); if (v && !v.A.visible) { lance(P.mesh, 'pousseP'); setTimeout(() => { bruit(.07, 300, .35); bruit(.05, 900, .2); }, 330); } return annonce(n, 'Fermé à cette heure-ci', 2.4); };
   const t = typeDe(n, k), type = ['tel', 'jeux', 'optique', 'bijoux', 'parfum', 'audition'].includes(t) ? 'tel' : ['boulangerie', 'chocolat', 'cafe', 'creperie'].includes(t) ? 'cafe' : k === 2 ? (n.length % 2 ? 'bar' : 'cafe') : k === 0 ? (/boulang|p[âa]tiss|fournil|caf/i.test(n) ? 'cafe' : 'resto') : k === 1 ? 'mode' : k === 4 ? 'chambre' : /phone|kase|jeux|vid[ée]o|informa|game/i.test(n) ? 'tel' : 'deco', gens = ['Business_Female_02', 'Male_Adult_06', 'Female_Adult_07', 'Male_Adult_12', 'Business_Female_01', 'Female_Adult_03'].filter(x => MODELES[x]), qui = k === 0 && MODELES.Chef_Female_01 && !['burger', 'boulangerie'].includes(t) ? 'Chef_Female_01' : gens[n.length % gens.length];
-  if (PLANS[t] && !banque(n) || banque(n)) { bruit(.4, 700, .1); sfx.cloche(); return entre3D(p, banque(n) ? 'banque' : PLANS[t] ? t : 'cadeaux', { nom: n, k, qui, retour: [p.fx, p.fz, p.ry], menu: () => banque(n) ? guichetBanque(n) : carteDe(p), essaie: () => cabine(p) }); }
-  bruit(.4, 700, .1); sfx.cloche(); entre(type, { nom: n, k, qui, retour: [p.fx, p.fz, p.ry], menu: () => banque(n) ? guichetBanque(n) : carteDe(p) });
+  if (PLANS[t] && !banque(n) || banque(n)) return passeSeuil(p, () => { INT.porte = p; entre3D(p, banque(n) ? 'banque' : PLANS[t] ? t : 'cadeaux', { nom: n, k, qui, retour: [p.fx, p.fz, p.ry], menu: () => banque(n) ? guichetBanque(n) : carteDe(p), essaie: () => cabine(p) }); });
+  passeSeuil(p, () => { INT.porte = p; entre(type, { nom: n, k, qui, retour: [p.fx, p.fz, p.ry], menu: () => banque(n) ? guichetBanque(n) : carteDe(p) }); });
 }
 const mange = (nom, v) => v && M3.tables && INT.on ? sertM(nom, v) : mangeVrai(nom, v);
 const mangeVrai = (nom, v) => { st.vie = Math.min(100, st.vie + v); st.endu = 100; if (v) { digere(nom, v); st.forme = 150; VIE.faim = Math.min(100, VIE.faim + Math.max(12, v * 1.5)); moral(2); } annonce('', v ? `${nom} : ça fait du bien !` : `${nom}, dans la poche.`, 2.4); if (INT.on && !M3.ass) { if (v) poseI('drink', 4.5); } };
@@ -114,18 +114,6 @@ function pasPrison(dt, act) { // un jour par seconde ; le gardien passe dans le 
   if (INT.z > 1.2 && vendeur && Math.abs(st.gx) < 2) { if (act) { st.gp = 4; const c = Math.round(20 + st.peine * 4); menu('Le gardien', 'Qu’est-ce que tu veux encore ?', [['Payer la caution et sortir', c, () => { st.delits = {}; $('peine').hidden = true; sors(() => annonce('Libérée sous caution', 'À la prochaine, dit le gardien.', 3.5)); }], ['Discuter un peu', 0, () => annonce('', pick(['« Mon beau-frère aussi, il a volé une voiture. Il est chauffeur de tram, maintenant. »', '« Il pleut. Tu ne rates rien. »', '« Tiens-toi bien et ça passera vite. »']), 3.5)], ['Rien', 0, null]]); } return 'Parler au gardien'; } return '';
 }
 let COMMI = [430, -300];
-
-/* ---- Portes de magasins : le vantail coulisse quand quelqu'un approche ---- */
-const vant = [];
-/* une porte tombe parfois derrière un mur voisin, un arbre ou un abri : on la glisse le long de la vitrine jusqu'à un endroit libre */
-const PORTESX = { glisse: 0, murees: 0 };
-function degagePortes() { for (let i = PORTES.length - 1; i >= 0; i--) { const p = PORTES[i], ok = (x, z) => libre(x, z, .3, false) && sol(x, z) - p.y < 1.6; if (ok(p.fx, p.fz)) continue; let f = 0; for (let d = .5; d < 7 && !f; d += .5) for (const s of [-d, d]) if (ok(p.fx + p.sx * s, p.fz + p.sz * s) && PORTES.every(q => q === p || Math.hypot(q.fx - p.fx - p.sx * s, q.fz - p.fz - p.sz * s) > 1)) { p.x += p.sx * s; p.z += p.sz * s; p.fx += p.sx * s; p.fz += p.sz * s; f = 1; break; } if (f) PORTESX.glisse++; else { PORTES.splice(i, 1); PORTESX.murees++; } } }
-function creePortes(n) { degagePortes(); const f = new Batch(), c = '#30373b'; for (const x of [-.5, .5]) f.box(x * .94, 0, 0, .07, 2.5, .05, c); f.box(0, 0, 0, 1, .12, .05, c).box(0, 2.42, 0, 1, .08, .05, c).box(0, 1.0, .03, 1, .05, .04, '#c9ced0').box(.36, .85, .05, .035, .5, .035, '#d8dcdd'); const g = f.build(), v = new THREE.PlaneGeometry(.94, 2.42).translate(0, 1.25, 0), m = new THREE.MeshStandardMaterial({ color: 0xa9c4c8, transparent: true, opacity: .22, roughness: .04, metalness: .6, depthWrite: false }); vitreMiroir(m, 'p'); for (let i = 0; i < n; i++) { const G = new THREE.Group(); G.add(new THREE.Mesh(g, MAT), new THREE.Mesh(v, m)); G.visible = false; scene.add(G); vant.push({ G, p: null, o: 0 }); } }
-let ptT = 0, prochePorte = null;
-function majPortes(dt) {
-  if ((ptT -= dt) < 0) { ptT = .35; const l = PORTES.filter(p => Math.abs(p.fx - P.x) < 45 && Math.abs(p.fz - P.z) < 45).sort((a, b) => Math.hypot(a.fx - P.x, a.fz - P.z) - Math.hypot(b.fx - P.x, b.fz - P.z)).slice(0, vant.length), S = new Set(l); for (const v of vant) if (!S.has(v.p)) { v.p = null; v.G.visible = false; } const pris = new Set(vant.map(v => v.p)); for (const p of l) if (!pris.has(p)) { const v = vant.find(v => !v.p); if (!v) break; v.p = p; v.o = 0; v.G.visible = true; v.G.rotation.y = p.ry; v.G.scale.x = p.l; } prochePorte = l[0] && Math.hypot(l[0].fx - P.x, l[0].fz - P.z) < 1.9 ? l[0] : null; for (const v of vant) if (v.p) v.gens = [...pietons, P].some(q => Math.hypot(q.x - v.p.fx, q.z - v.p.fz) < 2.1); }
-  for (const v of vant) if (v.p) { const b = v.gens ? 1 : 0; if (b && !v.o && Math.hypot(v.p.x - P.x, v.p.z - P.z) < 9) bruit(.35, 900, .05); v.o = clamp(v.o + (b - v.o > 0 ? 1 : -1) * Math.min(Math.abs(b - v.o), dt * 1.7), 0, 1); const e = v.o * v.o * (3 - 2 * v.o) * v.p.l * .94; v.G.position.set(v.p.x + v.p.sx * e, v.p.y + .06, v.p.z + v.p.sz * e); }
-}
 
 /* ---- Portière : la carrosserie est découpée autour de la porte, qui pivote sur sa charnière ---- */
 let port = null;

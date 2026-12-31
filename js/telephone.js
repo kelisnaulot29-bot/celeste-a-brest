@@ -1,7 +1,7 @@
 'use strict';
 /* ===== Le téléphone de Celeste : un vrai appareil, des applications à installer, une mémoire limitée ===== */
 const MODELT = { 'Vieux Penfeld': [16, '#3a4046', 9.6, 1], 'Zef Mini': [32, '#2a2f36', 9.8, 1.2], 'Armor S': [64, '#1f4a8a', 10.4, 1.5], 'Iroise Pro': [256, '#c9b48a', 11.2, 1.9], 'Goulet Ultra': [1000, '#30323a', 12, 2.4] }; // mémoire (Go), couleur, système (Go), batterie
-const TEL0 = () => ({ mod: 'Vieux Penfeld', apps: ['tel', 'msg', 'plan', 'photo', 'gal', 'store', 'regl', 'papiers'], bat: 82, fond: 0, photos: [], msgs: [], carte: 0, velo: { compte: 0, abo: 0, traj: 0, km: 0 }, num: 0 });
+const TEL0 = () => ({ mod: 'Vieux Penfeld', apps: ['tel', 'msg', 'plan', 'photo', 'gal', 'store', 'regl', 'papiers', 'hist'], bat: 82, fond: 0, photos: [], msgs: [], carte: 0, velo: { compte: 0, abo: 0, traj: 0, km: 0 }, num: 0 });
 const FONDT = [['Rade', 'linear-gradient(170deg,#123c5c 0%,#2f7ea3 45%,#f0b67a 78%,#e8734a 100%)'], ['Ciré', 'linear-gradient(160deg,#ffcf3a,#e88a1c)'], ['Nuit', 'linear-gradient(180deg,#0a1028,#2b2350 70%,#5a2f5e)'], ['Algue', 'linear-gradient(160deg,#0f4a42,#58b08a)'], ['Bruyère', 'linear-gradient(160deg,#5a2a5c,#c56a8e)']];
 const Tel = () => (VIE.tel ||= TEL0()); let TELU = null; // TELU : ce qui est affiché
 const svgT = d => `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;

@@ -1,6 +1,6 @@
 'use strict';
 /* ===== La foule : près de Celeste, de vrais personnages animés ; plus loin, les mêmes, photographiés sous 8 angles ===== */
-const TUW = 40, TUH = 80, ATW = 4096, ATH = 2048, TCOL = ATW / TUW | 0, NIMG = 8 * 8, PRES = 34;
+const TUW = LEGER ? 24 : 40, TUH = LEGER ? 48 : 80, ATW = LEGER ? 2048 : 4096, ATH = LEGER ? 1024 : 2048, TCOL = ATW / TUW | 0, NIMG = 8 * 8, PRES = LEGER ? 26 : 40;
 let atlas = null, IMP = null, cuitN = 0; const cuits = {}, aCuire = [], libresM = {};
 /* remplaçant léger tant que la personne est loin */
 const leger = () => ({ leger: true, visible: false, position: new THREE.Vector3(), rotation: { x: 0, y: 0, z: 0 }, userData: {}, traverse() {} });
@@ -11,7 +11,7 @@ function incarne(p) {
 function desincarne(p) { const G = p.mesh; if (G.leger) return; lave(G); rangeClope(G); G.userData.fx = null; const m = leger(); m.position.copy(G.position); m.rotation.y = G.rotation.y; scene.remove(G); G.visible = false; (libresM[p.nom] ||= []).push(G); p.mesh = m; }
 /* photographie d'un personnage : 6 images de marche, 1 debout, 1 assis, sous 8 angles */
 function creeAtlas() {
-  if (atlas) return; atlas = new THREE.WebGLRenderTarget(ATW, ATH, { samples: 4, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); const s = new THREE.Scene(); s.add(new THREE.HemisphereLight(0xffffff, 0x9a948c, 2.6)); const d = new THREE.DirectionalLight(0xffffff, 1.5); d.position.set(.5, 1.2, 1); s.add(d); atlas.sc = s; atlas.cam = new THREE.OrthographicCamera(-.5, .5, 1.96, -.04, .1, 10); atlas.vide = true;
+  if (atlas) return; atlas = new THREE.WebGLRenderTarget(ATW, ATH, { samples: LEGER ? 0 : 4, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); const s = new THREE.Scene(); s.add(new THREE.HemisphereLight(0xffffff, 0x9a948c, 2.6)); const d = new THREE.DirectionalLight(0xffffff, 1.5); d.position.set(.5, 1.2, 1); s.add(d); atlas.sc = s; atlas.cam = new THREE.OrthographicCamera(-.5, .5, 1.96, -.04, .1, 10); atlas.vide = true;
 }
 function cuire(nom) {
   if (cuits[nom] != null || !MODELES[nom] || (cuitN + 1) * NIMG > TCOL * (ATH / TUH | 0)) return; creeAtlas(); const G = (libresM[nom] ||= []).pop() || person(nom), n = cuitN++, R = renderer, rt = R.getRenderTarget(), ac = R.autoClear, sh = R.shadowMap.autoUpdate, cc = R.getClearColor(new THREE.Color()).getHex(), ca = R.getClearAlpha(), u = G.userData; R.shadowMap.autoUpdate = false; R.autoClear = false; G.position.set(0, 0, 0); G.rotation.set(0, 0, 0); G.visible = true; atlas.sc.add(G); R.setRenderTarget(atlas); R.setClearColor(0x000000, 0);

@@ -6,11 +6,11 @@ const LUMI = []; // textes qui s'éclairent la nuit
 const maille = (b, m, ombre = true) => { if (!b.p.length) return null; const o = new THREE.Mesh(b.build(), m); o.castShadow = ombre; o.receiveShadow = ombre; scene.add(o); return o; };
 /* planche de textes : on dessine dans une case, on récupère son adresse */
 class Planche {
-  constructor(w, h, cw, ch) { this.W = w; this.H = h; this.cw = cw; this.ch = ch; this.n = 0; this.b = new Batch(); this.c = document.createElement('canvas'); this.c.width = w; this.c.height = h; this.g = this.c.getContext('2d'); }
+  constructor(w, h, cw, ch) { this.W = w; this.H = h; this.cw = cw; this.ch = ch; this.n = 0; this.b = new Batch(); this.c = document.createElement('canvas'); const q = LEGER && w * h > 1e6 ? .5 : 1; this.c.width = w * q; this.c.height = h * q; this.g = this.c.getContext('2d'); this.g.scale(q, q); }
   case(f) { const k = this.W / this.cw | 0, x = this.n % k * this.cw, y = (this.n / k | 0) * this.ch; this.n++; const g = this.g; g.save(); g.beginPath(); g.rect(x, y, this.cw, this.ch); g.clip(); g.translate(x, y); g.textAlign = 'center'; g.textBaseline = 'middle'; f(g, this.cw, this.ch); g.restore(); return [(x + 1) / this.W, 1 - (y + this.ch - 1) / this.H, (x + this.cw - 1) / this.W, 1 - (y + 1) / this.H]; }
   /* panneau vertical centré en x,y,z, tourné vers ry */
   pose(uv, x, y, z, ry, w, h, dos) { const k = Math.cos(ry) * w / 2, s = Math.sin(ry) * w / 2, [a, b, c, d] = uv; this.b.quad([x - k, y - h / 2, z + s], [x + k, y - h / 2, z - s], [x + k, y + h / 2, z - s], [x - k, y + h / 2, z + s], '#fff', [a, b, c, b, c, d, a, d]); if (dos) this.pose(uv, x - Math.sin(ry) * dos, y, z - Math.cos(ry) * dos, ry + Math.PI, w, h); }
-  fin(e = .3) { const t = new THREE.CanvasTexture(this.c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .12, roughness: .5 }); m.nuit = e; LUMI.push(m); const o = new THREE.Mesh(this.b.build(), m); scene.add(o); this.b = null; return o; }
+  fin(e = .3) { const t = new THREE.CanvasTexture(this.c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = LEGER ? 4 : 16; const m = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .12, roughness: .5 }); m.nuit = e; LUMI.push(m); const o = new THREE.Mesh(this.b.build(), m); scene.add(o); this.b = null; return o; }
 }
 const police = (g, t, x, y, l, h, f = '700', fam = 'Barlow,Arial,sans-serif') => { g.font = `${f} ${h}px ${fam}`; g.fillText(t, x, y, l); };
 

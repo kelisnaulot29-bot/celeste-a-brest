@@ -24,7 +24,7 @@ function vernis(m, k) {
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat*=1.-gN*.9;'); }; return m;
 }
 /* de loin : la voiture est photographiée sous cinq angles, puis projetée sur une forme légère */
-const LOINM = {}, ATL = { W: 512, H: 640 };
+const LOINM = {}, ATL = { W: LEGER ? 256 : 512, H: LEGER ? 320 : 640 };
 function matLoin(k, t) {
   const c = k + t; if (LOINM[c]) return LOINM[c]; const T = CARS[k], rt = new THREE.WebGLRenderTarget(ATL.W, ATL.H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); rt.texture.anisotropy = 4; const m = LOINM[c] = new THREE.MeshPhysicalMaterial({ roughness: .36, metalness: .1, clearcoat: .7, clearcoatRoughness: .1 });
   m.customProgramCacheKey = () => 'loin'; m.onBeforeCompile = s => { s.uniforms.tA = { value: rt.texture }; s.uniforms.dA = { value: new V3(T.w * 1.04, T.h * 1.03, T.len * 1.02) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPa,vNa;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPa=position;vNa=normal;');

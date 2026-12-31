@@ -58,7 +58,7 @@ THREE.ShaderChunk.opaque_fragment = 'outgoingLight = ( any( isnan( outgoingLight
 		if ( receiveShadow ) directLight.color *= smoothstep( .02, .2, dot( nonPerturbedNormal, directLight.direction ) + OMBD );
 		#endif`); }
 let sun2 = null, s2t = 0, s2x = 1e9, s2z = 1e9;
-function creeOmbresLoin() { if (mobile) return; sun2 = new THREE.DirectionalLight(0xffffff, 0); sun2.castShadow = true; sun2.shadow.mapSize.set(2048, 2048); Object.assign(sun2.shadow.camera, { left: -420, right: 420, top: 420, bottom: -420, near: 1, far: 1600 }); sun2.shadow.bias = -.0009; sun2.shadow.normalBias = .9; sun2.shadow.autoUpdate = false; sun2.shadow.needsUpdate = true; scene.add(sun2, sun2.target); }
+function creeOmbresLoin() { if (mobile) return; sun2 = new THREE.DirectionalLight(0xffffff, 0); sun2.castShadow = true; sun2.shadow.mapSize.set(4096, 4096); Object.assign(sun2.shadow.camera, { left: -420, right: 420, top: 420, bottom: -420, near: 1, far: 1600 }); sun2.shadow.bias = -.0009; sun2.shadow.normalBias = .9; sun2.shadow.autoUpdate = false; sun2.shadow.needsUpdate = true; scene.add(sun2, sun2.target); }
 function majOmbresLoin(f, dt) { if (!sun2) return; s2t -= dt; if (s2t > 0 && Math.hypot(f.x - s2x, f.z - s2z) < 70) return; s2t = 2.5; s2x = f.x; s2z = f.z; sun2.target.position.set(f.x, f.y, f.z); sun2.position.copy(sun2.target.position).addScaledVector(sunDir, 800); sun2.shadow.needsUpdate = true; }
 
 /* ---- Image finale ---- */
@@ -113,7 +113,7 @@ function creePost() {
 }
 function taillePost() {
   const v = renderer.getDrawingBufferSize(new THREE.Vector2()), w = v.x, h = v.y; if (POST.w === w && POST.h === h) return; POST.w = w; POST.h = h; for (const k in POST) if (POST[k]?.isWebGLRenderTarget) { POST[k].depthTexture?.dispose(); POST[k].dispose(); } POST.bl?.forEach(b => b.dispose());
-  const D = new THREE.DepthTexture(w, h, THREE.UnsignedInt248Type, undefined, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat); D.minFilter = D.magFilter = THREE.NearestFilter; const o = { depthBuffer: false, generateMipmaps: false }, H = { ...o, type: THREE.HalfFloatType }; POST.sc = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: mobile ? 2 : 4, stencilBuffer: true, depthTexture: D, generateMipmaps: false });
+  const D = new THREE.DepthTexture(w, h, THREE.UnsignedInt248Type, undefined, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat); D.minFilter = D.magFilter = THREE.NearestFilter; const o = { depthBuffer: false, generateMipmaps: false }, H = { ...o, type: THREE.HalfFloatType }; POST.sc = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: LEGER > 2 ? 0 : mobile ? 2 : 4, stencilBuffer: true, depthTexture: D, generateMipmaps: false });
   const a = Math.ceil(w / 2), b = Math.ceil(h / 2); POST.ao = new THREE.WebGLRenderTarget(a, b, o); POST.ao2 = new THREE.WebGLRenderTarget(a, b, o); POST.vo = new THREE.WebGLRenderTarget(a, b, H); POST.s0 ||= new THREE.WebGLRenderTarget(1, 1, { ...H, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); POST.s1 ||= POST.s0.clone(); POST.ry = new THREE.WebGLRenderTarget(Math.ceil(w / 4), Math.ceil(h / 4), o); POST.bl = []; let x = a, y = b; for (let i = 0; i < 6 && Math.min(x, y) > 6; i++) { POST.bl.push(new THREE.WebGLRenderTarget(x, y, H)); x = Math.ceil(x / 2); y = Math.ceil(y / 2); }
 }
 const _sv = new V3(), _dv = new V3();

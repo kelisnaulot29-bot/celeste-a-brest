@@ -11,7 +11,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 /* ---- Assemblage : beaucoup de petites formes dans un seul maillage ---- */
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new V3(), _n3 = new THREE.Matrix3(), _c = new THREE.Color();
 class Batch {
-  constructor(k) { this.k = k; this.p = []; this.n = []; this.c = []; this.u = []; }
+  constructor(k) { this.k = k; this.p = new Pile(); this.n = new Pile(); this.c = new Pile(); this.u = new Pile(); }
   geo(g, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1, parent) {
     _m.compose(new V3(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), new V3(sx, sy, sz));
     if (parent) _m.premultiply(parent);
@@ -20,7 +20,7 @@ class Batch {
     for (let i = 0; i < P.count; i++) {
       _v.fromBufferAttribute(P, i).applyMatrix4(_m); this.p.push(_v.x, _v.y, _v.z);
       _v.fromBufferAttribute(N, i).applyMatrix3(_n3).normalize(); this.n.push(_v.x, _v.y, _v.z);
-      this.c.push(_c.r, _c.g, _c.b); if (this.k) { const l = this.p.length, x = this.p[l - 3], y = this.p[l - 2], z = this.p[l - 1], n = this.n; Math.abs(n[l - 2]) > .7 ? this.u.push(x * this.k, z * this.k) : Math.abs(n[l - 3]) > Math.abs(n[l - 1]) ? this.u.push(z * this.k, y * this.k) : this.u.push(x * this.k, y * this.k); } else this.u.push(0, 0);
+      this.c.push(_c.r, _c.g, _c.b); if (this.k) { const l = this.p.n, p = this.p.a, x = p[l - 3], y = p[l - 2], z = p[l - 1], n = this.n.a; Math.abs(n[l - 2]) > .7 ? this.u.push(x * this.k, z * this.k) : Math.abs(n[l - 3]) > Math.abs(n[l - 1]) ? this.u.push(z * this.k, y * this.k) : this.u.push(x * this.k, y * this.k); } else this.u.push(0, 0);
     }
     return this;
   }
@@ -37,9 +37,12 @@ class Batch {
     });
   }
   build() {
-    const g = new THREE.BufferGeometry(), f = (a, k) => new THREE.Float32BufferAttribute(a, k);
-    g.setAttribute('position', f(this.p, 3)); g.setAttribute('normal', f(this.n, 3));
-    g.setAttribute('color', f(this.c, 3)); g.setAttribute('uv', f(this.u, 2));
+    const g = new THREE.BufferGeometry(), f = (a, k) => new THREE.BufferAttribute(a.coupe(), k), N = this.p.n / 3;
+    /* tablette : normales et couleurs tassées, et la copie en mémoire oubliée après l'envoi */
+    const t = (a, T, m) => { const o = new T(N * 4), v = a.a; for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) o[i * 4 + k] = Math.round(clamp(v[i * 3 + k], -1, 1) * m); a.coupe(); return new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(o, 4), 3, 0, true); };
+    const no = LEGER ? t(this.n, Int8Array, 127) : f(this.n, 3), co = LEGER ? t(this.c, Uint16Array, 65535) : f(this.c, 3);
+    g.setAttribute('position', f(this.p, 3)); g.setAttribute('normal', no); g.setAttribute('color', co); if (LEGER && !this.u.a.subarray(0, this.u.n).some(v => v)) this.u.coupe(); else g.setAttribute('uv', f(this.u, 2));
+    if (LEGER && VILLE_C) { g.computeBoundingSphere(); g.computeBoundingBox(); for (const k in g.attributes) { const a = g.attributes[k]; (a.data || a).onUpload(oublie); } }
     return g;
   }
 }
@@ -58,8 +61,8 @@ function vraieMatiere(m, bois) {
 const MAT = vraieMatiere(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82, metalness: 0 })), BOISM = vraieMatiere(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82, metalness: 0 }), true);
 
 function canvasTex(w, h, draw, srgb = true) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  const c = document.createElement('canvas'), q = LEGER && w * h > 1e6 ? .5 : 1; c.width = w * q; c.height = h * q; { const g = c.getContext('2d'); g.scale(q, q); draw(g, w, h); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = LEGER ? 4 : 16;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const NOISE = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -126,7 +129,7 @@ const bassinMat = waterMat.clone(); for (const k in waterMat.uniforms) if (k !==
 function nappeMer() { const R = 130, S = 220, P = [], I = []; for (let j = 0; j <= R; j++) { const r = j ? .7 * Math.pow(7500 / .7, (j - 1) / (R - 1)) : 0; for (let i = 0; i < S; i++) { const a = i / S * 6.28318; P.push(Math.cos(a) * r, 0, Math.sin(a) * r); } } for (let j = 0; j < R; j++) for (let i = 0; i < S; i++) { const a = j * S + i, b = j * S + (i + 1) % S; I.push(a, b, a + S, b, b + S, a + S); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); return g; }
 /* ---- Images ---- */
 const TEXL = new THREE.TextureLoader(), attente = [];
-function image3(f, o = {}) { const t = TEXL.load(`textures/${f}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = o.an ?? 8; if (!o.lin && !o.brut) t.colorSpace = THREE.SRGBColorSpace; if (o.brut) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapT = THREE.ClampToEdgeWrapping; } return t; }
+function image3(f, o = {}) { const t = TEXL.load(`textures/${f}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = LEGER ? 4 : (o.an ?? 8) * 2; if (!o.lin && !o.brut) t.colorSpace = THREE.SRGBColorSpace; if (o.brut) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapT = THREE.ClampToEdgeWrapping; } return t; }
 
 const geoCache = {};
 function limbGeo(key, f) { return geoCache[key] || (geoCache[key] = f(new Batch()).build()); }

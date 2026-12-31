@@ -86,7 +86,7 @@ const EVL = []; EVB.forEach((e, i) => e[1].split('|').forEach((v, j) => EVL.push
 let ordreE = null; function ordreEv() { if (ordreE?.g === VIE.graine) return ordreE.l; const al = grainM(Math.abs(Math.imul(VIE.graine + 17, 48271) ^ VIE.graine >> 7) % 2147483645 + 1), l = EVL.map((_, i) => i); al(); al(); for (let i = l.length - 1; i > 0; i--) { const k = al() * (i + 1) | 0; [l[i], l[k]] = [l[k], l[i]]; } ordreE = { g: VIE.graine, l }; return l; }
 const okEv = f => (!f.includes('N') || st.heure > 20 || st.heure < 6) && (!f.includes('D') || (st.heure > 8 && st.heure < 19.5)) && (!f.includes('J') || VIE.job) && (!f.includes('A') || VIE.amis.length) && (!f.includes('P') || pluie > .3) && (!f.includes('C') || VIE.casier.length) && (!f.includes('B') || VIE.bac);
 let EVC = null, evT = 55, objEv = null;
-function prochainEv() { const vu = new Set(VIE.evs); if (vu.size > EVL.length * .9) { VIE.evs = VIE.evs.slice(-40); } let rec = VIE.evs.slice(-6).map(i => EVL[i]?.[0]); for (const i of ordreEv()) if (!vu.has(i) && !rec.includes(EVL[i][0]) && okEv(EVB[EVL[i][0]][0])) return i; return -1; }
+function prochainEv() { const vu = new Set(VIE.evs); if (vu.size > EVL.length * .9) { VIE.evs = VIE.evs.slice(-40); } let rec = VIE.evs.slice(-6).map(i => EVL[i]?.[0]); for (const i of ordreEv()) if (!vu.has(i) && !rec.includes(EVL[i][0]) && EVB[EVL[i][0]][0][0] !== 't' && okEv(EVB[EVL[i][0]][0])) return i; return -1; }
 const evTxt = (t, v) => t.replace(/\$(\d)/g, (_, n) => v[n - 1] ?? '').replace(/^./, c => c.toUpperCase());
 function lanceEv(i = prochainEv()) {
   if (i < 0) return; const [b, , v] = EVL[i], E = EVB[b], ca = E[0][0], tx = evTxt(E[2], v); EVC = { i, E, v, tx, ca, t: 26 };

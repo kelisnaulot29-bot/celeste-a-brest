@@ -3,7 +3,7 @@
 const eur = n => n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0 }) + ' €';
 let menuO = null;
 function menu(titre, texte, choix, o = {}) { // choix : [libellé, prix, action, désactivé]
-  menuO = { choix, o, mode: st.mode }; st.mode = 'menu'; document.exitPointerLock?.(); $('invite').hidden = true; const d = $('menu'); d.hidden = false; { const h = d.querySelector('h2'); h.textContent = titre; h.style.cssText = ''; } d.querySelector('p').textContent = texte || ''; const l = d.querySelector('div'); l.innerHTML = '';
+  menuO = { choix, o, mode: st.mode }; st.mode = 'menu'; document.exitPointerLock?.(); $('invite').hidden = true; const d = $('menu'); d.hidden = false; { const h = d.querySelector('h2'); h.textContent = titre; h.style.cssText = ''; } d.querySelector('p').textContent = (texte || '').replace(/ ([»?!:;])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); const l = d.querySelector('div'); l.innerHTML = '';
   choix.forEach(([t, prix, f, off], i) => { const b = document.createElement('button'); b.className = 'alt'; b.innerHTML = `<kbd>${i + 1}</kbd><span></span><em></em>`; b.children[1].textContent = t; b.children[2].textContent = prix ? eur(prix) : ''; b.disabled = !!off || (prix > 0 && st.argent < prix); b.onclick = () => choisir(i); l.append(b); }); l.querySelector('button:not(:disabled)')?.focus();
 }
 function choisir(i) { const c = menuO?.choix[i]; if (!c || c[3] || (c[1] > 0 && st.argent < c[1])) return; if (c[1] > 0) { st.argent -= c[1]; sfx.prise(); } fermeMenu(); c[2]?.(); sauve(); }

@@ -6,12 +6,28 @@ const ROS = { pel: 'Pelvis', tor: 'Spine2', cou: 'Neck', tet: 'Head', eg: 'L_Upp
 const LIENS = [['pel', 'tor'], ['tor', 'cou'], ['cou', 'tet'], ['eg', 'cg'], ['cg', 'mg'], ['ed', 'cd'], ['cd', 'md'], ['hg', 'gg'], ['gg', 'pg'], ['hd', 'gd'], ['gd', 'pd'], ['hg', 'hd'], ['pel', 'hg'], ['pel', 'hd'], ['eg', 'ed'], ['cou', 'eg'], ['cou', 'ed'], ['tor', 'eg'], ['tor', 'ed'], ['hg', 'eg'], ['hd', 'ed'], ['hg', 'ed'], ['hd', 'eg'], ['pel', 'cou']];
 /* écarts autorisés : [a, b, mini, maxi] en part de la longueur debout */
 const BORNES = [['hg', 'pg', .5, 1], ['hd', 'pd', .5, 1], ['eg', 'mg', .35, 1], ['ed', 'md', .35, 1], ['tor', 'tet', .8, 1.05], ['pel', 'gg', .55, 9], ['pel', 'gd', .55, 9], ['gg', 'gd', .6, 4.5], ['pg', 'pd', .5, 6], ['cg', 'tor', .75, 9], ['cd', 'tor', .75, 9], ['mg', 'pel', .5, 9], ['md', 'pel', .5, 9]];
+/* vitesse de départ de chaque partie du corps : c'est elle qui décide de la façon de tomber */
+function elanChute(type, k, h, vx, vy, vz, w, o) {
+  const v = Math.hypot(vx, vz) || .01, fx = vx / v, fz = vz / v, F = (a, y, s = 0) => new V3(fx * a + fz * s, y, fz * a - fx * s), R = (a, c) => { const x = w.x - o.x, z = w.z - o.z; return a.add(new V3(z * c, 0, -x * c)); }, tete = k === 'tet' || k === 'cou', jb = /^[gp][gd]$/.test(k);
+  switch (type) {
+    case 'gauche': return R(F(.5 + 1.2 * h, .1, -(-.7 + 2.9 * h)), 5.5); /* tourne sur lui-même et part de côté */
+    case 'droite': return R(F(.5 + 1.2 * h, .1, -.7 + 2.9 * h), -5.5);
+    case 'menton': return F(.5 + 2.3 * h, 1.2 + 1.7 * h); /* décollé du sol, à plat dos */
+    case 'ventre': return jb ? F(-.2, 0) : tete ? F(-1.9, -1.2) : k === 'pel' || k[0] === 'h' ? F(1.4, .1) : F(-.6, -.7); /* plié en deux, tombe en avant */
+    case 'recul': return jb ? F(3.2, .9) : k === 'pel' || k[0] === 'h' ? F(4.3, 1.1) : F(3.1 + .3 * h, .8); /* projeté en arrière, tombe assis puis roule */
+    case 'jambe': case 'fauche': return jb ? F(.6, 1.2, 4.2) : k === 'pel' || k[0] === 'h' ? F(.1, .5, 1.6) : F(.2, .1, -1.3); /* jambes fauchées, tombe sur le flanc */
+    case 'mou': return jb ? F(-.6, 0) : k === 'pel' || k[0] === 'h' ? F(.3, -1.2) : F(-.35 - .3 * h, -.8, .5); /* les genoux lâchent */
+    case 'projete': return R(F(-1.8 - h * .6, 1.9 + (jb ? 1.6 : -.3), 1.6), 4); /* passe par-dessus la hanche */
+    case 'bas': return F(v * (1.25 - h * .75), vy);
+    default: return Math.abs(k.charCodeAt(0)) && F(v * (.15 + h * 1.0), vy * (.6 + h * .5), (h - .5) * .7);
+  }
+}
 class Pantin {
   constructor(G, y, vx, vy, vz, coup, f = 1) {
     this.G = G; this.t = 0; this.cal = 0; this.y = y; const os = G.userData.os; G.updateMatrixWorld(true); this.p = {}; this.o = {}; this.B = {};
-    for (const k of ROK) { const b = os['Bip01_' + ROS[k]]; const w = b.getWorldPosition(new V3()); if (k === 'tet') w.y += .09; this.B[k] = b; this.p[k] = w; const h = clamp((w.y - y) / 1.6, 0, 1.1), l = coup === 'bas' ? 1.25 - h * .75 : .25 + h * .95; this.o[k] = w.clone().sub(new V3(vx * l + (Math.random() - .5) * .5, vy * (coup === 'bas' ? 1 : .6 + h * .5), vz * l + (Math.random() - .5) * .5).multiplyScalar(1 / 120)); }
+    for (const k of ROK) { const b = os['Bip01_' + ROS[k]]; const w = b.getWorldPosition(new V3()); if (k === 'tet') w.y += .09; this.B[k] = b; this.p[k] = w; const h = clamp((w.y - y) / 1.6, 0, 1.1), e = elanChute(coup, k, h, vx, vy, vz, w, G.position); this.o[k] = w.clone().sub(e.add(new V3((Math.random() - .5) * .5, 0, (Math.random() - .5) * .5)).multiplyScalar(1 / 120)); }
     this.sp = os.Bip01_Spine; this.s1 = os.Bip01_Spine1; const d = (a, b) => this.p[a].distanceTo(this.p[b]); this.L = LIENS.map(([a, b]) => [a, b, d(a, b)]); const lj = d('hg', 'gg') + d('gg', 'pg'), lb = d('eg', 'cg') + d('cg', 'mg'), sp = d('gg', 'gd');
-    this.N = BORNES.map(([a, b, m, M]) => { const r = a === 'gg' || a === 'pg' ? Math.max(sp, .16) : /^h/.test(a) ? lj : /^e/.test(a) ? lb : d(a, b); return [a, b, r * m, r * M * .995]; });
+    this.N = BORNES.map(([a, b, m, M]) => { const r = a === 'gg' || a === 'pg' ? Math.max(sp, .16) : /^h/.test(a) ? lj : /^e/.test(a) ? lb : d(a, b); const mol = /^[he]/.test(a) ? .8 + Math.random() * .17 : 1; return [a, b, r * m, r * M * .995, mol]; }); /* le corps se relâche : genoux et coudes plient un peu, chacun à sa façon */
     /* orientation de départ de chaque os, relative à son repère */
     const q = b => b.getWorldQuaternion(new THREE.Quaternion()); this.q0 = { bas: this.repBas(new THREE.Quaternion()).invert().multiply(q(this.B.pel)), haut: this.repHaut(new THREE.Quaternion()).invert().multiply(q(this.B.tor)) };
     this.q1 = [this.sp, this.s1].map((b, i) => this.mi(new THREE.Quaternion(), (i + 1) / 3).invert().multiply(q(b))); this.qn = this.repHaut(new THREE.Quaternion()).invert().multiply(q(this.B.cou)); this.qt = this.repHaut(new THREE.Quaternion()).invert().multiply(q(this.B.tet));
@@ -28,7 +44,7 @@ class Pantin {
     for (let s = 0; s < n; s++) {
       for (const k of ROK) { const p = this.p[k], o = this.o[k], vx = (p.x - o.x) * .996, vy = (p.y - o.y) * .998, vz = (p.z - o.z) * .996; o.copy(p); p.x += vx; p.y += vy - 11 * h * h; p.z += vz; mv = Math.max(mv, Math.abs(vx) + Math.abs(vy) + Math.abs(vz)); }
       for (let i = 0; i < 5; i++) {
-        for (const [a, b, l] of this.L) this.lien(a, b, l, l); for (const [a, b, m, M] of this.N) this.lien(a, b, m, M);
+        for (const [a, b, l] of this.L) this.lien(a, b, l, l); const rl = clamp((this.t - .1) / .5, 0, 1); for (const [a, b, m, M, q] of this.N) this.lien(a, b, m, M * (1 + (q - 1) * rl));
         for (const k of ROK) { const p = this.p[k], o = this.o[k], r = RAYON[k]; let g = sol(p.x, p.z, p.y + 1.2); if (g < -20) g = this.y - 3; if (p.y < g + r) { p.y = g + r; const f = .32; o.x += (p.x - o.x) * f; o.z += (p.z - o.z) * f; if (p.y - o.y < 0) o.y = p.y + (p.y - o.y) * .22; } }
       }
       if (!(s % 2)) for (const k of ['pel', 'tor', 'tet', 'gg', 'gd']) { const p = this.p[k], x = p.x, z = p.z; if (push(p, RAYON[k] + .03, p.y)) { const o = this.o[k]; o.x += (p.x - x) * .6; o.z += (p.z - z) * .6; } }
@@ -90,6 +106,6 @@ function renverse(R, o, vx, vz, v) { const g = new THREE.Group(); R.geos.forEach
 
 function majPhysique(dt) {
   if (!FUM.g) return; majRenverse(dt); const p = FUM.g.attributes.position.array, d = FUM.g.attributes.d.array; let vif = 0;
-  FUM.l.forEach((f, i) => { if (f.t < f.d) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vx *= 1 - dt; f.vz *= 1 - dt; vif = 1; } const k = Math.min(1, f.t / f.d); p[i * 3] = f.x; p[i * 3 + 1] = k < 1 ? f.y : -99; p[i * 3 + 2] = f.z; d[i * 4] = f.s * (1 + k * 3.2); d[i * 4 + 1] = (1 - k) * (1 - k) * .42 * Math.min(1, k * 12); d[i * 4 + 2] = f.c; d[i * 4 + 3] = i * .37; }); if (vif || FUM.v) FUM.g.attributes.position.needsUpdate = FUM.g.attributes.d.needsUpdate = true; FUM.v = vif; FUM.m.uniforms.lum.value = 1 - st.nuit * .9; FUM.m.uniforms.H.value = innerHeight * ratio * 1.1;
+  FUM.l.forEach((f, i) => { if (f.t < f.d) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vx *= 1 - dt; f.vz *= 1 - dt; vif = 1; } const k = Math.min(1, f.t / f.d); p[i * 3] = f.x; p[i * 3 + 1] = k < 1 ? f.y + f.s * (1 + k * 3.2) * .42 : -99; p[i * 3 + 2] = f.z; d[i * 4] = f.s * (1 + k * 3.2); d[i * 4 + 1] = (1 - k) * (1 - k) * .42 * Math.min(1, k * 12); d[i * 4 + 2] = f.c; d[i * 4 + 3] = i * .37; }); if (vif || FUM.v) FUM.g.attributes.position.needsUpdate = FUM.g.attributes.d.needsUpdate = true; FUM.v = vif; FUM.m.uniforms.lum.value = 1 - st.nuit * .9; FUM.m.uniforms.H.value = innerHeight * ratio * 1.1;
   let e1 = 0; ECL.l.forEach((e, i) => { if (e.t <= 0) return; e.t -= dt; e1 = 1; if (e.s) { e.vy -= 11 * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.z += e.vz * dt; e.r += e.w * dt; const g = sol(e.x, e.z, e.y + 1) + .02; if (e.y < g) { e.y = g; e.vy *= -.3; e.vx *= .5; e.vz *= .5; e.w *= .4; } } _ma.makeRotationFromEuler(_e.set(e.r, e.r * 1.3, 0)); const s = e.t < .5 ? e.t * 2 * e.s : e.s; _ma.scale(_r1.set(s, s, s)).setPosition(e.x, e.y, e.z); ECL.o.setMatrixAt(i, _ma); }); if (e1) ECL.o.instanceMatrix.needsUpdate = true;
 }

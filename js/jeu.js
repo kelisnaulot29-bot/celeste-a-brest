@@ -28,7 +28,7 @@ const sunDir = new V3(0, 1, 0), _nuitC = new THREE.Color(.012, .018, .034);
 /* ---- Lumière selon l'heure : cinq vrais ciels qui se fondent, le soleil placé comme sur la photo ---- */
 const C = s => new THREE.Color(s);
 let pluie = 0, pluieVoulue = 0, pluieT = 90, envT = 0, envCle = '';
-async function chargeCiels() { ciel(0); cielEntier(); majEnv(); }
+async function chargeCiels() { const h = garde?.heure ?? st.heure, [A, B] = heureCiel(h); await Promise.all([A, B].map(photoCiel)); const reste = async () => { for (const n in PH) await photoCiel(n); }; if (window.CIELFIXE) await reste(); else if (!LEGER) setTimeout(reste, 1500); ciel(0); cielEntier(); majEnv(); }
 /* soleil de fin décembre à Brest : lever vers 9 h 05, coucher vers 17 h 30, bas sur l'horizon toute la journée */
 const LEVER = 9.1, COUCHER = 17.5, hautSoleil = h => { const m = (LEVER + COUCHER) / 2, d = Math.abs(((h - m + 36) % 24) - 12), J = (COUCHER - LEVER) / 2; return d < J ? .43 * Math.cos(Math.PI / 2 * d / J) : -.4 * Math.min(1, (d - J) / 1.25); };
 function ciel(dt) {
@@ -37,7 +37,7 @@ function ciel(dt) {
   const h = st.heure, g = pluie, el = hautSoleil(h), w = (13.3 - h) / 24 * 6.2832 * .8, sc = SKY.sunC.value, n = clamp((.02 - el) / .16, 0, 1), jour = clamp((el + .03) / .09, 0, 1), T = soleilT(el), mT = Math.max(...T);
   if (n < .6) { sun.color.setRGB(T[0] / mT, T[1] / mT, T[2] / mT); sun.intensity = 5.4 * mT * jour * (1 - .93 * g); } else { sun.color.set('#9db6f5'); sun.intensity = .3 * (n - .6) / .4 * (1 - .8 * g); }
   const e2 = n > .6 ? .9 : Math.max(el, .06); sunDir.set(Math.sin(w) * Math.cos(e2), Math.sin(e2), Math.cos(w) * Math.cos(e2)); SKY.sun.value.set(Math.sin(w) * Math.cos(el), Math.sin(el), Math.cos(w) * Math.cos(el)); sc.copy(sun.color).multiplyScalar(n > .6 ? 0 : sun.intensity * .28 * (1 - g)); SKY.night.value = n; SKY.time.value += dt; VENT.value += dt * (1 + pluie);
-  const U = panoM.uniforms; U.sunT.value.setRGB(...T); U.gris.value = g; U.couv.value = lerp(.43 + .05 * Math.sin(h * 1.7), .86, g); U.bM.value = lerp(9e-6, 16e-6, g); U.lune.value.copy(sunDir);
+  majPhotos(h, w, T);
   /* brume et lumière d'horizon, pour la mer et la foule */
   const j = clamp(el / .5, 0, 1); SKY.hor.value.setRGB(lerp(.62, .5, j), lerp(.5, .6, j), lerp(.46, .74, j)).multiplyScalar(clamp((el + .1) / .35, 0, 1) * lerp(1, .62, g)).add(_nuitC); scene.fog.color.copy(SKY.hor.value); RENDU.fog = .00022 + g * .0016 + n * .0002; scene.fog.density = waterMat.uniforms.fogD.value = POST.ok === false ? .00055 + g * .0016 : 0; RENDU.expo = lerp(lerp(1.12, 1, j), 2.35, n) * lerp(1, 1.12, g); MOUIL.value = clamp(MOUIL.value + (pluie > .3 ? dt * .12 : -dt * .025), 0, 1);
   hemi.color.set(n > .5 ? '#a9a5b4' : '#9db4d8'); hemi.intensity = lerp(.06, 1, n); const cre = st.nuitK = clamp(n + (h > 17.8 || h < 8.8 ? .35 : 0), 0, 1);

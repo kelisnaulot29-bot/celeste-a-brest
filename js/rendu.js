@@ -1,51 +1,66 @@
 'use strict';
-/* ===== Le rendu : ciel calculé (atmosphère et nuages en volume), ombres lointaines, puis image finale
+/* ===== Le rendu : ciel (vraies photos HDRI), ombres lointaines, puis image finale
    (ombres de contact, brume de distance, halo lumineux, rayons du soleil, courbe de film) ===== */
 
-/* ---- Atmosphère : la même formule sert au ciel dessiné et aux couleurs du soleil et de la brume ---- */
-const AIR0 = { R: [5.8e-6, 13.5e-6, 33.1e-6], M: 9e-6, HR: 8000, HM: 1200, g: .78 };
-const AIR_G = `const vec3 bR=vec3(5.8e-6,13.5e-6,33.1e-6);const vec3 bO=vec3(.65e-6,1.88e-6,.085e-6);const float RT0=6360e3,RA=6420e3;uniform float bM;
-float sph(vec3 o,vec3 d,float r){float b=dot(o,d),c=dot(o,o)-r*r,q=b*b-c;return q<0.?-1.:-b+sqrt(q);}
-vec3 atmo(vec3 d,vec3 s,float E){vec3 o=vec3(0.,RT0+60.,0.);float L=min(sph(o,d,RA),420e3),dt=L/14.,mu=dot(d,s),pR=.0597*(1.+mu*mu),g=.78,pM=.0796*(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5);vec3 sR=vec3(0.),sM=vec3(0.),sI=vec3(0.);float oR=0.,oM=0.;
-for(int i=0;i<14;i++){float t=(float(i)+.5)/14.;t*=t;float t2=float(i+1)/14.;t2*=t2;float t1=float(i)/14.;t1*=t1;dt=(t2-t1)*L;vec3 p=o+d*t*L;float h=length(p)-RT0,hR=exp(-h/8000.)*dt,hM=exp(-h/1200.)*dt;oR+=hR;oM+=hM;float l=sph(p,s,RA)/5.,lR=0.,lM=0.;for(int j=0;j<5;j++){float k=length(p+s*(float(j)+.5)*l)-RT0;k=max(k,-600.);lR+=exp(-k/8000.)*l;lM+=exp(-k/1200.)*l;}
-vec3 A=exp(-((bR+bO)*(oR+lR)+bM*1.1*(oM+lM)));vec3 V=exp(-((bR+bO)*oR+bM*1.1*oM));sR+=A*hR;sM+=A*hM;sI+=V*(hR*bR+hM*bM);}
-vec3 am=vec3(.55,.75,1.)*smoothstep(-.12,.35,s.y);return E*(sR*bR*pR+sM*bM*pM+sI*am*.028);}`;
+const AIR0 = { M: 9e-6 };
 /* couleur du soleil après la traversée de l'air */
 function soleilT(el, bM = AIR0.M) { const d = Math.max(el * 57.3, -1), m = 1 / (Math.sin(Math.max(el, .005)) + .15 * Math.pow(d + 3.885, -1.253)); return [[5.8, .65], [13.5, 1.88], [33.1, .085]].map(([r, o]) => Math.exp(-((r + o * 1.6) * 1e-6 * 8000 + bM * 1.1 * 1200) * m)); }
 
-const PANO = { a: null, b: null, c: null, i: 0, n: 64, W: 2048, H: 640, pret: false };
-const panoM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { sun: SKY.sun, sunT: { value: new THREE.Color(1, 1, 1) }, bM: { value: AIR0.M }, E: { value: 22 }, couv: { value: .42 }, gris: { value: 0 }, vent: { value: 0 }, nuit: SKY.night, lune: { value: new V3(.3, .7, .2) } },
-  vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: `precision highp float;varying vec2 u;uniform vec3 sun,sunT,lune;uniform float E,couv,gris,vent,nuit;${AIR_G}
-  float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
-  float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-  const mat3 M3=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64);
-  const float H0=1300.,H1=3300.;
-  float forme(vec3 p){vec3 q=p*vec3(.00042,.0005,.00042)+vec3(vent*.0012,0.,vent*.0007);float a=n3(q)*.5;q=M3*q*2.03;a+=n3(q)*.25;q=M3*q*2.01;a+=n3(q)*.125;return a/.875;}
-  float dens(vec3 p,bool fin){float h=(p.y-H0)/(H1-H0);if(h<0.||h>1.)return 0.;float zone=n3(vec3(p.xz*.00011+vent*.0004,3.7));float c=clamp(couv+(zone-.5)*.5,0.,1.);float haut=mix(.35+zone*.75,1.,gris);float g=smoothstep(0.,.09,h)*smoothstep(haut,haut*.35,h);float d=forme(p)*mix(.72,1.,g)-(1.-c);d=d*g;if(d<=0.)return 0.;
-  if(fin){vec3 q=p*.0031+vec3(vent*.004,0.,0.);float e=n3(q)*.5+n3(M3*q*2.1)*.27+n3(M3*q*4.4)*.15+n3(q*9.3)*.08;d-=(1.-e)*.17*(1.-smoothstep(0.,.35,d));}
-  return clamp(d*3.2,0.,1.);}
-  float hg(float m,float g){return .0796*(1.-g*g)/pow(1.+g*g-2.*g*m,1.5);}
-  void main(){float el=u.y*u.y*1.5707963,az=(u.x-.5)*6.2831853;vec3 d=vec3(sin(az)*cos(el),sin(el),cos(az)*cos(el));
-  vec3 dc=normalize(vec3(d.x,max(d.y,.004),d.z)),c=atmo(dc,sun,E);vec3 zen=atmo(vec3(0.,1.,0.),sun,E)*1.0,horz=atmo(normalize(vec3(d.x,.06,d.z)),sun,E);
-  c+=vec3(.0035,.006,.014)*nuit*(1.+.8*(1.-d.y));
-  vec3 L=normalize(nuit>.6?lune:vec3(sun.x,max(sun.y,.02),sun.z));vec3 Lc=mix(sunT*E*.36*smoothstep(-.06,.05,sun.y),vec3(.06,.075,.11)*.5,step(.6,nuit));
-  vec3 amb=mix(zen*1.5+horz*.75,vec3(dot(zen*1.5+horz*.75,vec3(.33))),.35)+vec3(.004,.005,.008)*nuit;
-  float mu=dot(d,L),T=1.;vec3 S=vec3(0.);
-  /* voile de cirrus */
-  if(d.y>.03){vec2 q=d.xz/d.y*1.1+vent*.0006;float ci=n3(vec3(q*vec2(1.1,3.4),9.))*.5+n3(vec3(q*vec2(2.6,8.5)+n3(vec3(q*2.,1.))*1.6,4.))*.3+n3(vec3(q*vec2(6.,19.),7.))*.2;ci=smoothstep(.52,.86,ci)*.34*smoothstep(.03,.25,d.y)*(1.-gris);c=mix(c,Lc*(.24+.9*hg(mu,.6))+amb*.7,ci);}
-  if(d.y>.012){float t0=H0/d.y,t1=min(H1/d.y,t0+14000.),ds=(t1-t0)/44.,t=t0+ds*h3(vec3(gl_FragCoord.xy,1.));float ph=mix(hg(mu,.72),hg(mu,-.18),.45)+.02;float tm=0.,tw=0.;
-  if(t0<60000.)for(int i=0;i<44;i++){vec3 p=d*t;float r=dens(p,true);if(r>.002){float sg=r*.011*mix(1.,.8,gris),od=0.,st=70.;vec3 q=p;for(int j=0;j<5;j++){q+=L*st;od+=dens(q,false)*st;st*=1.75;}od*=.0105;
-    float be=exp(-od)+.32*exp(-od*.24)+.12*exp(-od*.06),pw=1.-.55*exp(-od*2.-r*2.);float h=(p.y-H0)/(H1-H0);vec3 li=Lc*be*pw*(ph*4.2+.22)+amb*(.28+.75*h)*mix(1.,.72,gris);float a=exp(-sg*ds);S+=T*(1.-a)*li;tm+=T*(1.-a)*t;tw+=T*(1.-a);T*=a;if(T<.012)break;}t+=ds;}
-  if(tw>0.){float f=1.-exp(-tm/tw/mix(26000.,14000.,gris));vec3 at=mix(c,horz,.35);S=mix(S,at*tw,f);}c=c*T+S;}
-  c=mix(c,mix(horz,vec3(dot(horz,vec3(.33))),.55)*mix(1.,1.15,gris),smoothstep(.09,.0,d.y)*mix(.35,.9,gris));
-  gl_FragColor=vec4(min(c,vec3(60.)),T*T);}` });
+/* ---- Le ciel : dix vraies photos HDRI (Poly Haven, CC0), tournées pour que leur soleil soit celui du jeu, fondues l'une dans l'autre au fil des heures.
+   Chaque photo garde sa lumière d'origine (très clair, très sombre) : c'est elle qui éclaire la ville et se reflète dans l'eau et les vitres ---- */
+const PH = { nuit: { m: [1.05, .99, 1.07], t: [.66, .88, 1.45], e: .1 }, aube: { m: [1.867, 1.462, 1.967], t: [1, 1, 1], e: 0 }, lever: { m: [.914, 1.106, 1.421], t: [1.06, 1, .94], e: 0 }, matin: { m: [.87, 1.183, 1.685], t: [1, 1, 1], e: .25 }, midi: { m: [.838, 1.106, 1.384], t: [1, 1, 1], e: 1, n: .8 }, aprem: { m: [.799, .916, .966], t: [.97, 1, 1.1], e: 1, n: .8 }, dore: { m: [1.225, 1.206, 1.18], t: [1.03, 1, .95], e: .3 }, couchant: { m: [1.44, 1.322, 1.698], t: [1.08, 1, .9], e: 0 }, brune: { m: [1.097, 1.294, 1.712], t: [.95, 1, 1.05], e: 0 }, pluie: { m: [1.152, 1.137, 1.134], t: [.95, 1, 1.05], e: 0 } };
+const HEURES = [[0, 'nuit'], [8.25, 'nuit'], [8.72, 'aube'], [9.3, 'lever'], [10.3, 'matin'], [12, 'midi'], [14.1, 'aprem'], [15.9, 'dore'], [17.05, 'couchant'], [17.85, 'brune'], [18.6, 'nuit'], [24, 'nuit']];
+/* force moyenne du ciel selon l'heure */
+const FORCE = [[0, .009], [8.2, .010], [8.6, .03], [8.85, .075], [9.2, .19], [9.6, .4], [10.5, .6], [12, .7], [14, .68], [15.5, .62], [16.5, .55], [17.2, .27], [17.6, .1], [17.95, .035], [18.5, .011], [24, .009]];
+const forceCiel = h => { let i = 1; while (FORCE[i][0] < h) i++; const [a, x] = FORCE[i - 1], [b, y] = FORCE[i]; return Math.exp(lerp(Math.log(x), Math.log(y), (h - a) / (b - a))); };
+const HD = { A: null, B: null, k: 0, sfx: LEGER ? '_p' : '' };
+const HDU = { hA: { value: null }, hB: { value: null }, hC: { value: null }, hx: { value: 0 }, hp: { value: 0 }, rz: { value: 0 }, gA: { value: new V3() }, gB: { value: new V3() }, gC: { value: new V3() }, ha: { value: new V3() }, na: { value: new V3() }, sunH: { value: new THREE.Color() } };
+Object.assign(SKY, HDU); /* le ciel vu lit directement les photos */
+const PHOTOG = `uniform sampler2D hA,hB,hC;uniform float hx,hp,rz;uniform vec3 gA,gB,gC,ha,na,sunH;
+vec4 ph1(sampler2D t,vec2 q,vec3 g,float n){vec3 s=texture2D(t,q).rgb;s*=s;vec3 c=3.*s/(1.-min(s,vec3(.985)));return vec4(c*g,1.-n*smoothstep(.72,.95,c.r/max(c.b,.001)));}
+vec4 photo(vec3 v){float y=clamp(v.y,0.,1.);vec2 q=vec2(fract((atan(v.x,v.z)-rz)/6.2831853+.5),sqrt(asin(y)/1.5707963));vec4 c=vec4(0.);
+if(hx<.999)c+=ph1(hA,q,gA,na.x)*(1.-hx);if(hx>.001)c+=ph1(hB,q,gB,na.y)*hx;if(hp>.001)c=mix(c,vec4(ph1(hC,q,gC,0.).rgb,.06),hp);
+/* halo autour du soleil du jeu, là où celui de la photo a été retiré */
+float m=max(dot(v,sun),0.),e=mix(ha.x,ha.y,hx)*(1.-hp);c.rgb+=sunH*e*(.0017/pow(1.5625-1.5*m,1.5)+.035/(1.+pow(max(1.-m,0.)*900.,.8)))*(.35+.65*c.a);return c;}`;
+function photoCiel(n) { const p = PH[n]; if (p.at) return p.at; const im = new Image(); im.src = 'textures/hdri_' + n + HD.sfx + '.webp';
+  return p.at = im.decode().then(() => createImageBitmap(im, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(LEGER > 2 ? { resizeWidth: 2048, resizeHeight: 512 } : {}) })).then(b => { b.ciel = 1; const t = new THREE.Texture(b); t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; t.onUpdate = () => { t.onUpdate = null; b.close(); }; renderer.initTexture(t); p.tex = t; }).catch(() => { p.at = null; }); }
+function rendPhoto(n) { const p = PH[n]; if (p.tex) { p.tex.dispose(); p.tex = null; p.at = null; } }
+function heureCiel(h) { let i = 1; while (HEURES[i][0] < h) i++; const [a, A] = HEURES[i - 1], [b, B] = HEURES[i], f = clamp(((h - a) / (b - a) - .22) / .56, 0, 1); return A === B ? [A, A, 0] : [A, B, f * f * (3 - 2 * f), HEURES[i + 1]?.[1]]; }
+function majPhotos(h, w, T) {
+  let [A, B, k] = heureCiel(h); const U = HDU; if (k <= 0) B = A; if (k >= 1) { A = B; k = 0; } if (A === B) k = 0;
+  const va = heureCiel((h + .5) % 24)[1]; photoCiel(A); photoCiel(B); if (LEGER) photoCiel(va); if (pluie > 0 || pluieVoulue) photoCiel('pluie');
+  if (PH[A].tex && PH[B].tex) { HD.A = A; HD.B = B; HD.k = k; } if (!HD.A) return; A = HD.A; B = HD.B;
+  if (LEGER) for (const n in PH) if (PH[n].tex && n !== A && n !== B && n !== va && !(n === 'pluie' && (pluie > 0 || pluieVoulue))) rendPhoto(n);
+  const F = forceCiel(h), g = (n, u, f) => { const p = PH[n], l = p.l ??= p.m[0] * p.t[0] * .213 + p.m[1] * p.t[1] * .715 + p.m[2] * p.t[2] * .072; u.set(...p.t).multiplyScalar(f / l); };
+  U.hA.value = PH[A].tex; U.hB.value = PH[B].tex; U.hC.value = PH.pluie.tex || PH[A].tex; U.hx.value = HD.k; U.rz.value = w; g(A, U.gA.value, F); g(B, U.gB.value, F); g('pluie', U.gC.value, F * .82); U.hp.value = PH.pluie.tex ? pluie * pluie * (3 - 2 * pluie) : 0;
+  U.ha.value.set(PH[A].e, PH[B].e, 0); U.na.value.set(PH[A].n || 0, PH[B].n || 0, 0); U.sunH.value.setRGB(...T).multiplyScalar(22);
+}
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, uniforms: SKY,
+  vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
+  fragmentShader: `varying vec3 d;${NOISE}uniform float night,sol;uniform vec3 hor,sunC,sun;${PHOTOG}
+  void main(){vec3 v=normalize(d),c=photo(v).rgb;float s=max(dot(v,sun),0.);
+  float bas=smoothstep(.22,.0,sun.y),R=mix(.0075,.0145,bas),q=length(v-sun)/R;float dq=smoothstep(1.,.86,q);float bord=sqrt(max(1.-q*q,0.))*.55+.45;float tr=photo(sun).a;
+  float hz=smoothstep(-.012,.004,v.y);c+=sunC*(dq*bord*mix(260.,34.,bas)*tr*hz+(pow(s,2400.)*2.2+pow(s,300.)*.28+pow(s,40.)*.03)*(.25+.75*tr));
+  if(v.y>.02&&night>.01){vec2 g=v.xz/(v.y+.3)*170.;float h=h2(floor(g)),r=length(fract(g)-.5);c+=step(.9962,h)*smoothstep(.32,.05,r)*night*(1.-hp)*(.3+.5*fract(h*917.))*smoothstep(.02,.25,v.y)*smoothstep(.05,.012,dot(c,vec3(.33)));}
+  if(sol>.5)c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(1.01,1.,.985),.55)*1.22;
+  if(sol>.5&&v.y<0.)c=mix(hor*.5,vec3(.17,.16,.145)*(sunC.r*.6+dot(hor,vec3(.33))*1.),smoothstep(0.,-.25,v.y));
+  gl_FragColor=vec4(c,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  }`
+});
+/* une petite copie du ciel sert aux reflets, à la brume et à l'eau */
+const PANO = { a: null, n: 0, W: 2048, H: 640, pret: false };
+const panoM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { ...HDU, sun: SKY.sun }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader: `precision highp float;varying vec2 u;uniform vec3 sun;${PHOTOG}
+  void main(){float el=u.y*u.y*1.5707963,az=(u.x-.5)*6.2831853;vec4 c=photo(vec3(sin(az)*cos(el),sin(el),cos(az)*cos(el)));gl_FragColor=vec4(min(c.rgb,vec3(60.)),c.a);}` });
 const _pcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), _ptri = new THREE.Mesh(new THREE.BufferGeometry(), panoM), _psc = new THREE.Scene(); _ptri.geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); _ptri.geometry.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2)); _ptri.frustumCulled = false; _psc.add(_ptri);
 function passe(m, rt) { const R = renderer, a = R.autoClear, s = R.shadowMap.autoUpdate; R.autoClear = false; R.shadowMap.autoUpdate = false; _ptri.material = m; R.setRenderTarget(rt); R.render(_psc, _pcam); R.autoClear = a; R.shadowMap.autoUpdate = s; }
-function creePano() { if (window.QCIEL) { PANO.W = QCIEL * 3.2 | 0; PANO.H = QCIEL; } else if (mobile) { PANO.W = 1280; PANO.H = 400; } for (const k of ['a', 'b', 'c']) { const t = PANO[k] = new THREE.WebGLRenderTarget(PANO.W, PANO.H, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); t.texture.wrapS = THREE.RepeatWrapping; t.scissorTest = true; } }
-/* le ciel est peint case par case, 1 ou 2 par image ; deux ciels se fondent, donc les nuages avancent sans à-coup */
-function peintCiel(cases) { const N = PANO.n, C = 8, w = PANO.W / C, h = PANO.H / (N / C); for (let k = 0; k < cases; k++) { const i = PANO.i++; PANO.c.scissor.set(i % C * w, (i / C | 0) * h, w, h); passe(panoM, PANO.c); if (PANO.i >= N) { PANO.i = 0; const a = PANO.a; PANO.a = PANO.b; PANO.b = PANO.c; PANO.c = a; panoM.uniforms.vent.value = SKY.time.value + 2; } } renderer.setRenderTarget(null); SKY.tA.value = PANO.a.texture; SKY.tB.value = PANO.b.texture; SKY.mx.value = PANO.i / N; }
-function cielEntier() { if (!PANO.a) creePano(); panoM.uniforms.vent.value = SKY.time.value; PANO.i = 0; peintCiel(PANO.n); peintCiel(PANO.n); PANO.pret = true; }
+function creePano() { if (window.QCIEL) { PANO.W = QCIEL * 3.2 | 0; PANO.H = QCIEL; } else if (mobile) { PANO.W = 1024; PANO.H = 320; } PANO.a = new THREE.WebGLRenderTarget(PANO.W, PANO.H, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); PANO.a.texture.wrapS = THREE.RepeatWrapping; SKY.tA.value = SKY.tB.value = PANO.a.texture; }
+/* le ciel avance lentement : une copie toutes les quatre images suffit */
+function peintCiel() { if (PANO.n++ % (mobile ? 6 : 4) || !HD.A) return; passe(panoM, PANO.a); renderer.setRenderTarget(null); }
+function cielEntier() { if (!PANO.a) creePano(); ciel(0); PANO.n = 0; peintCiel(); PANO.pret = true; }
 
 /* ---- Deuxième carte d'ombres, large, pour que la ville garde ses ombres au loin ---- */
 /* un reflet infini noircirait toute une pièce : on borne la lumière de chaque point */
@@ -119,7 +134,7 @@ function taillePost() {
 const _sv = new V3(), _dv = new V3();
 function rendre(sc, dt = .016) {
   if (sc !== scene && M3.on && M3.home) calcVue(dt);
-  if (POST.ok === null) creePost(); const dehors = sc === scene; if (dehors && !window.CIELFIXE) peintCiel(mobile ? 1 : 2);
+  if (POST.ok === null) creePost(); const dehors = sc === scene; if (dehors && !window.CIELFIXE) peintCiel();
   if (!POST.ok) { renderer.setRenderTarget(null); renderer.render(sc, cam); return; }
   taillePost(); const p = cam.projectionMatrix.elements, U = finM.uniforms, pr = U.pr.value; pr.set(1 / p[0], 1 / p[5], p[10], -p[14]); pr.z = p[10]; aoM.uniforms.pr.value = flM.uniforms.pr.value = pr;
   renderer.setRenderTarget(POST.sc); renderer.render(sc, cam); const D = POST.sc.depthTexture, w = POST.w, h = POST.h;
@@ -129,7 +144,7 @@ function rendre(sc, dt = .016) {
   /* soleil dans l'œil et rayons dans l'air */
   { const el = SKY.sun.value.y, S = solM.uniforms, fo = dehors ? clamp((el + .015) / .06, 0, 1) * lerp(.13, 1, clamp(el / .34, 0, 1)) * (1 - clamp(pluie * 1.3, 0, 1)) : 0; _sv.copy(SKY.sun.value).multiplyScalar(1000).add(cam.position); const dv = cam.getWorldDirection(_dv).dot(SKY.sun.value); _sv.project(cam); S.s.value.set(dv > .1 ? _sv.x * .5 + .5 : 9, dv > .1 ? _sv.y * .5 + .5 : 9); S.asp.value = w / h; S.vu.value = dv > .1 ? fo > 0 ? 1 : 0 : 0; S.dt.value = Math.min(dt, .05); S.seuil.value = fo * (calm ? .3 : 1); S.tD.value = D; S.tP.value = POST.s0.texture; passe(solM, POST.s1); const x = POST.s0; POST.s0 = POST.s1; POST.s1 = x;
     U.tS.value = POST.s0.texture; U.sS.value.copy(S.s.value); U.asp.value = w / h; U.force.value = fo; U.doux.value = calm ? .35 : 1; U.volK.value = 0; U.eauK.value = dehors && !mobile && cam.position.y < 90 ? 1 : 0; U.tRive.value = RIVE.tRive.value; U.houle.value = RIVE.houle.value; U.time.value = SKY.time.value;
-    if (dehors && !mobile && sun.shadow.map && el > -.01 && pluie < .8) { const Q = volM.uniforms; Q.tD.value = D; Q.pr.value = pr; Q.iv.value.copy(cam.matrixWorld); Q.s1.value = sun.shadow.map.texture; Q.m1.value.copy(sun.shadow.matrix); Q.deux.value = sun2?.shadow.map ? 1 : 0; if (sun2?.shadow.map) { Q.s2.value = sun2.shadow.map.texture; Q.m2.value.copy(sun2.shadow.matrix); } Q.dsun.value.copy(sunDir); passe(volM, POST.vo); U.tV.value = POST.vo.texture; U.volK.value = lerp(.5, .1, clamp(el / .55, 0, 1)) * (1 - pluie); } }
+    if (dehors && !mobile && sun.shadow.map && el > -.01 && pluie < .8) { const Q = volM.uniforms; Q.tD.value = D; Q.pr.value = pr; Q.iv.value.copy(cam.matrixWorld); Q.s1.value = sun.shadow.map.texture; Q.m1.value.copy(sun.shadow.matrix); Q.deux.value = sun2?.shadow.map ? 1 : 0; if (sun2?.shadow.map) { Q.s2.value = sun2.shadow.map.texture; Q.m2.value.copy(sun2.shadow.matrix); } Q.dsun.value.copy(sunDir); passe(volM, POST.vo); U.tV.value = POST.vo.texture; U.volK.value = lerp(.26, .08, clamp(el / .55, 0, 1)) * (1 - pluie); } }
   U.t.value = POST.sc.texture; U.tA.value = POST.ao2.texture; U.tB.value = POST.bl[0].texture; U.tR.value = POST.ry.texture; U.px.value.set(1 / w, 1 / h); U.iv.value.copy(cam.matrixWorld); U.cy.value = cam.position.y; U.dehors.value = dehors ? 1 : 0; U.rayK.value = k; U.sunC.value.copy(sun.color).multiplyScalar(sun.intensity); U.tps.value = SKY.time.value; U.pA.value = SKY.tA.value; U.pB.value = SKY.tB.value; U.pmx.value = SKY.mx.value; U.bloom.value = (dehors ? .045 + .07 * st.nuit : .07) / POST.bl.length * 2.2; U.expo.value = dehors ? RENDU.expo : 1; U.fog.value = RENDU.fog; U.soir.value = st.nuit; passe(finM, null);
 }
 finM.uniforms.rond = RIVE.rond;

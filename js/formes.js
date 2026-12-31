@@ -69,25 +69,10 @@ const NOISE = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32)
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}`;
 const SKY = { tA: { value: null }, tB: { value: null }, mx: { value: 0 }, rA: { value: 0 }, rB: { value: 0 }, kA: { value: 1 }, hor: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sun: { value: new V3(0, 1, 0) }, time: { value: 0 }, night: { value: 0 }, sol: { value: 0 } };
-/* le ciel est calculé dans rendu.js puis relu ici : deux panoramas de la voûte qui se fondent */
+/* petite copie du ciel, fabriquée dans rendu.js */
 const CIELG = `uniform sampler2D tA,tB;uniform float mx,time,night,sol;uniform vec3 hor,sunC,sun;
 vec3 ciel(vec3 v){v.y=max(v.y,0.);v=normalize(v);vec2 u=vec2(atan(v.x,v.z)/6.2831853+.5,sqrt(asin(clamp(v.y,0.,1.))/1.5707963));return mix(texture2D(tA,u).rgb,texture2D(tB,u).rgb,mx);}
 float trouee(vec3 v){v=normalize(vec3(v.x,max(v.y,.012),v.z));vec2 u=vec2(atan(v.x,v.z)/6.2831853+.5,sqrt(asin(v.y)/1.5707963));return mix(texture2D(tA,u).a,texture2D(tB,u).a,mx);}`;
-const skyMat = new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, uniforms: SKY,
-  vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
-  fragmentShader: `varying vec3 d;${NOISE}${CIELG}
-  void main(){vec3 v=normalize(d),c=ciel(v);float s=max(dot(v,sun),0.),nu=clamp(1.-dot(c,vec3(.33))*.0,0.,1.);
-  float bas=smoothstep(.22,.0,sun.y),R=mix(.0075,.0145,bas),q=length(v-sun)/R;float dq=smoothstep(1.,.86,q);float bord=sqrt(max(1.-q*q,0.))*.55+.45;float tr=trouee(sun);
-  float hz=smoothstep(-.012,.004,v.y);c+=sunC*(dq*bord*mix(260.,34.,bas)*tr*hz+(pow(s,2400.)*2.2+pow(s,300.)*.28+pow(s,40.)*.03)*(.25+.75*tr));
-  if(v.y>.02&&night>.01){vec2 g=v.xz/(v.y+.3)*170.;float h=h2(floor(g)),r=length(fract(g)-.5);c+=step(.9962,h)*smoothstep(.32,.05,r)*night*(.3+.5*fract(h*917.))*smoothstep(.02,.25,v.y)*smoothstep(.05,.012,dot(c,vec3(.33)));}
-  if(sol>.5)c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(1.01,1.,.985),.7)*1.22;
-  if(sol>.5&&v.y<0.)c=mix(hor*.5,vec3(.17,.16,.145)*(sunC.r*.6+dot(hor,vec3(.33))*1.),smoothstep(0.,-.25,v.y));
-  gl_FragColor=vec4(c,1.);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-  }`
-});
 /* ---- La mer : houle, clapot, écume le long des quais, reflets ---- */
 const RIVE = { tRive: { value: null }, houle: { value: 1 }, goutte: { value: 0 }, rond: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 99, 0)) } };
 const ONDEG = `uniform sampler2D tRive;uniform float houle,goutte;uniform vec4 rond[8];

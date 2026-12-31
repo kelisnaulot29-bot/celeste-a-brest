@@ -8,7 +8,7 @@ const LEGER = (() => {
   return tactil ? (n || navigator.deviceMemory < 3 ? 3 : 2) : n > 1 ? 2 : 0;
 })();
 /* taille des images envoyées à la carte graphique : la moitié sur tablette, le relief encore moins */
-if (LEGER) window.TXMAX = (T, m) => { if (!(T instanceof HTMLImageElement)) return Math.min(m, 1024); return Math.min(m, T.petit ? (LEGER > 2 ? 64 : 256) : LEGER > 1 && !T.net ? 256 : T.net ? 1024 : 512); };
+if (LEGER) window.TXMAX = (T, m) => { if (T.ciel) return m; if (!(T instanceof HTMLImageElement)) return Math.min(m, 1024); return Math.min(m, T.petit ? (LEGER > 2 ? 64 : 256) : LEGER > 1 && !T.net ? 256 : T.net ? 1024 : 512); };
 /* les gros tableaux de la ville sont rendus à la mémoire une fois dans la carte graphique */
 let VILLE_C = false; const oublie = function () { this.array = null; };
 /* tableau qui grandit sans gaspiller */

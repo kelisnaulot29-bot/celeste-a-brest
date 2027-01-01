@@ -91,7 +91,7 @@ const lampMat2 = new THREE.MeshBasicMaterial({ vertexColors: true });
 /* Rue de Siam → Straed Siam : types de voies en breton, nom propre gardé */
 function breton(n) { const m = n.match(/^(Rue|Place|Avenue|Boulevard|Quai|Pont|Route|Square|Venelle|Rampe|Impasse)\s+(de la |de l['’]|du |des |de |d['’])?(.+)$/i); if (!m) return ''; const P = { 'Liberté': 'ar Frankiz', 'Château': 'ar Cʼhastell', 'Porte': 'an Nor', 'Église': 'an Iliz', 'République': 'ar Republik', 'Marine': 'ar Morlu', 'Douane': 'ar Maltouterezh' }, T = { rue: 'Straed', place: 'Plasenn', avenue: 'Bali', boulevard: 'Bulvard', quai: 'Kae', pont: 'Pont', route: 'Hent', square: 'Skwar', venelle: 'Banell', rampe: 'Rampell', impasse: 'Hent-dall' }; return T[m[1].toLowerCase()] + ' ' + (P[m[3]] || m[3]); }
 
-function creeToutDecor() { marche(); creeNoel(); stations(); mobilierRue(); illuminations(); creeFlaques(); objetsVrais(); creeVerdure(scene); }
+function creeToutDecor() { marche(); creeNoel(); stations(); mobilierRue(); illuminations(); creeFlaques(); objetsVrais(); creeVerdure(scene); creeRempli(scene); }
 let bulleT = 0;
 function majVie(dt) {
   majNoel(dt);

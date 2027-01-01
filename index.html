@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://kelisnaulot29-bot.github.io/celeste-a-brest/apercu.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Celeste à Brest", "description": "Joue gratuitement à Celeste à Brest dans ton navigateur : un jeu 3D en monde ouvert dans les vraies rues de Brest. Rien à télécharger, rien à installer.", "inLanguage": "fr", "genre": ["Monde ouvert", "Action"], "gamePlatform": "Navigateur web", "applicationCategory": "Game", "operatingSystem": "Tous", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Bowlby+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Bowlby+One&family=Inter:wght@600;700&display=swap">
 <style>
 :root{--sea:#0b3b44;--ink:#fffaf0;--cire:#ffc928;--bouee:#e8452c;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -112,6 +112,11 @@ body.tac #mini{top:calc(104px + var(--sat));left:calc(20px + var(--sal))}body.ta
 #jeu:has(~#pause:not([hidden]))>.hud,#jeu:has(~#pause:not([hidden])) #tactile,#jeu:has(~#dialogue:not([hidden])) :is(#zone,#tJump,#tCoup,#invite){visibility:hidden}
 @media(max-width:600px){body.tac :is(#invite,#suivant){bottom:calc(284px + var(--sab))}#tenues{grid-template-columns:1fr 1fr}#tenues button{font-size:15px;padding:0 6px}}
 @media(max-height:430px){#titre{gap:10px;padding-top:12px}#titre section{padding:14px 20px;gap:8px}#titre .mo{display:none}#titre .row button{min-height:46px}}
+/* ---- V14 : les techniques d'image, en grand en haut à gauche ---- */
+#tech{display:none;left:calc(20px + var(--sal));top:calc(14px + var(--sat));width:clamp(250px,25vw,400px);color:#fff;transition:opacity .35s;text-shadow:0 1px 14px rgba(20,10,24,.45),0 1px 2px rgba(20,10,24,.35)}body.tech #tech{display:block}body.dedans #tech{visibility:hidden}
+#techL{display:flex;align-items:center;gap:10px;font:600 13px/1 Inter,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}#techL i{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.36)}#techB{display:block;height:100%;border-radius:2px;background:#fff;transition:width .6s}
+#techT{display:block;margin-top:9px;font:700 clamp(30px,3.3vw,54px)/1.04 Inter,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em}
+body.tech:not(.dedans) #mission{top:calc(50px + 2.08*clamp(30px,3.3vw,54px) + var(--sat))}
 </style>
 </head>
 <body>
@@ -124,7 +129,7 @@ body.tac #mini{top:calc(104px + var(--sat));left:calc(20px + var(--sal))}body.ta
   <div class="row"><button id="jouer" disabled>Chargement de Brest…</button><button id="neuf" class="alt" hidden>Nouvelle partie</button></div>
   <details><summary>Les commandes</summary>
   <div class="keys" id="aide">
-    <span><kbd>ZQSD</kbd>ou flèches : bouger</span><span><kbd>Souris</kbd>regarder</span><span><kbd>Marcher</kbd>vers une porte : entrer, sortir</span><span><kbd>E</kbd>parler, s’asseoir, voiture</span><span><kbd>Maj</kbd>courir</span><span><kbd>Espace</kbd>sauter, frein à main</span><span><kbd>Clic</kbd>ou F : frapper</span><span><kbd>C</kbd>changer de tenue</span><span><kbd>M</kbd>carte</span><span><kbd>I</kbd>sac d’achats</span><span><kbd>T</kbd>téléphone, ma vie</span><span><kbd>V</kbd>danser</span><span><kbd>R</kbd>radio</span><span><kbd>B</kbd>ou clic droit : bloquer</span><span><kbd>Espace</kbd>en combat : rouler</span><span><kbd>X</kbd>fumer, éteindre</span><span><kbd>J</kbd>lancer un objet</span>
+    <span><kbd>ZQSD</kbd>ou flèches : bouger</span><span><kbd>Souris</kbd>regarder</span><span><kbd>Marcher</kbd>vers une porte : entrer, sortir</span><span><kbd>E</kbd>parler, s’asseoir, voiture</span><span><kbd>Maj</kbd>courir</span><span><kbd>Espace</kbd>sauter, frein à main</span><span><kbd>Clic</kbd>ou F : frapper</span><span><kbd>C</kbd>changer de tenue</span><span><kbd>M</kbd>carte</span><span><kbd>I</kbd>sac d’achats</span><span><kbd>T</kbd>téléphone, ma vie</span><span><kbd>V</kbd>danser</span><span><kbd>R</kbd>radio</span><span><kbd>B</kbd>ou clic droit : bloquer</span><span><kbd>Espace</kbd>en combat : rouler</span><span><kbd>X</kbd>fumer, éteindre</span><span><kbd>J</kbd>lancer un objet</span><span><kbd>G</kbd>textes en haut à gauche</span>
   </div>
   </details>
   </section>
@@ -132,6 +137,7 @@ body.tac #mini{top:calc(104px + var(--sat));left:calc(20px + var(--sal))}body.ta
 </div>
 <div id="jeu" hidden>
   <canvas id="mini" class="hud" width="392" height="392"></canvas>
+  <div id="tech" class="hud"><div id="techL"><span id="techN"></span><i><b id="techB"></b></i><span>13</span></div><b id="techT"></b></div>
   <div id="mission" class="hud"><b id="mNom"></b><span id="mObj"></span><span id="chrono"></span></div>
   <div id="haut" class="hud"><div id="argent" class="big">0 €</div><div id="heure"></div></div>
   <div id="jauges" class="hud"><canvas id="ampoules" width="132" height="396" role="img"></canvas></div>
@@ -144,7 +150,7 @@ body.tac #mini{top:calc(104px + var(--sat));left:calc(20px + var(--sal))}body.ta
 <div id="carte" hidden></div>
 <div id="menu" hidden><section><h2></h2><p></p><div></div></section></div>
 <div id="fondu"></div><div id="degats"></div>
-<div id="pause" hidden><section><div class="tete"><h2>Pause</h2><div class="row"><button id="reprendre">Reprendre</button><button id="son" class="alt">Son : activé</button><button id="sang" class="alt">Sang : oui</button></div></div><h3>Tenue de Celeste</h3><div id="tenues"></div><h3>Les commandes</h3><div class="keys" id="aide2"></div></section></div>
+<div id="pause" hidden><section><div class="tete"><h2>Pause</h2><div class="row"><button id="reprendre">Reprendre</button><button id="son" class="alt">Son : activé</button><button id="sang" class="alt">Sang : oui</button><button id="textes" class="alt">Textes : oui</button></div></div><h3>Tenue de Celeste</h3><div id="tenues"></div><h3>Les commandes</h3><div class="keys" id="aide2"></div></section></div>
 <script src="js/three.js"></script>
 <script src="js/leger.js"></script>
 <script src="js/formes.js"></script>
@@ -157,6 +163,7 @@ body.tac #mini{top:calc(104px + var(--sat));left:calc(20px + var(--sal))}body.ta
 <script src="js/eaux.js"></script>
 <script src="js/ville.js"></script>
 <script src="js/vert.js"></script>
+<script src="js/rempli.js"></script>
 <script src="js/vrai.js"></script>
 <script src="js/facades.js"></script>
 <script src="js/proc.js"></script>
@@ -191,5 +198,6 @@ body.tac #mini{top:calc(104px + var(--sat));left:calc(20px + var(--sal))}body.ta
 <script src="js/plan.js"></script>
 <script src="js/libre.js"></script>
 <script src="js/jeu.js"></script>
+<script src="js/technique.js"></script>
 </body>
 </html>

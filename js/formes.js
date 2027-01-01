@@ -99,7 +99,8 @@ const waterMat = new THREE.ShaderMaterial({
   float cr=clamp(o.x*2.2/max(a,.1)*.5+.5,0.,1.);vec3 sc=vec3(.022,.105,.095);float dos=pow(max(dot(-e,normalize(vec3(sun.x,.12,sun.z))),0.),3.);
   vec3 eau=deep*(.3+1.5*l)+sc*(.1+.5*l)*(.35+.65*cr)*.8+sc*sunC*(.05+.35*dos*cr);eau=mix(eau,eau*1.35+vec3(.03,.06,.045)*l,smoothstep(9.,0.,rv)*(1.-calme));
   vec3 c=mix(eau,sk,clamp(f,0.,.96));
-  vec3 hh=normalize(e+sun);float nh=max(dot(n,hh),0.),al=clamp(va*2.2,.0016,.09),q=nh*nh*(al-1.)+1.,D=al/(3.1416*q*q),fh=.02+.98*pow(1.-max(dot(e,hh),0.),5.);c+=sunC*3.5*min(D*fh/(4.*max(nv,.12)),60.)*smoothstep(-.01,.03,sun.y);
+  vec3 hh=normalize(e+sun);float nh=max(dot(n,hh),0.),al=clamp(va*2.2,.0016,.09),q=nh*nh*(al-1.)+1.,D=al/(3.1416*q*q),fh=.02+.98*pow(1.-max(dot(e,hh),0.),5.);c+=sunC*(3.5+2.5*smoothstep(.4,.05,sun.y))*min(D*fh/(4.*max(nv,.12)),60.)*smoothstep(-.01,.03,sun.y);
+  {float sc2=pow(max(dot(reflect(-e,normalize(vec3(g.x*-.6,1.,g.y*-.6))),sun),0.),22.);c+=sunC*9.*sc2*smoothstep(.80,.97,ns(w.xz*6.+g*9.+t*1.3))*smoothstep(160.,20.,d)*step(0.,sun.y);}
   if(calme<.5){vec2 p=w.xz;float n1=ns(p*.9+t*.12),n2=ns(p*2.7-t*.2),n3=ns(p*7.+t*.25),mo=n1*.45+n2*.35+n3*.2,b=.5+.5*sin(t*.75+n1*5.+rv*1.3);
     float ec=smoothstep(3.4,.2,rv+b*1.1-n1*1.2)*smoothstep(.4,.62,mo+.12*b)*.85+smoothstep(7.5,3.,rv)*smoothstep(.6,.72,mo)*.3;
     float mt=smoothstep(.55,1.,a)*smoothstep(.72,.95,cr*.8+ns(p*.11+t*.05)*.35)*smoothstep(.46,.66,mo)*smoothstep(500.,120.,d);

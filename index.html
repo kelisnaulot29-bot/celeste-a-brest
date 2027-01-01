@@ -75,19 +75,59 @@ body.dedans #mini,body.dedans #mission,body.dedans #suivant{visibility:hidden}
 body.tac #mini{bottom:auto;top:calc(112px + var(--sat));width:112px}body.tac #jauges{left:calc(134px + var(--sal));bottom:auto;top:calc(108px + var(--sat))}body.tac #ampoules{width:42px;height:126px}body.tac #vitesse{bottom:calc(84px + var(--sab))}
 @media(max-height:430px){#annonce{padding:0 24px 0 180px}#tactile #tPause{top:calc(12px + var(--sat));right:calc(116px + var(--sar))}#tactile #tTel{top:calc(12px + var(--sat));right:calc(172px + var(--sar))}#tAct{bottom:calc(120px + var(--sab))}#tJump{bottom:calc(84px + var(--sab))}#tCoup{right:calc(108px + var(--sar));bottom:calc(168px + var(--sab))}body.tac #annonce b,body.tac #annonce h2{font-size:26px!important}}
 @media(max-width:600px){#annonce{top:33%}#mission{max-width:56vw}body.tac #mini{top:calc(136px + var(--sat))}body.tac #jauges{top:calc(132px + var(--sat))}#titre p{font-size:16px}.keys{font-size:14px}#argent{font-size:22px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}/* ---- V13 : l'interface en verre sombre, lumière de lanterne ---- */
+:root{--sea:#1a1822;--ink:#fbf4ea;--cire:#ffc56b;--v:linear-gradient(160deg,rgba(38,34,50,.8),rgba(18,17,27,.86));--vb:1px solid rgba(255,236,214,.16);--vo:0 14px 40px rgba(10,6,20,.42),inset 0 1px 0 rgba(255,244,230,.14);--r:20px}
+body.flou{--v:linear-gradient(160deg,rgba(40,35,54,.64),rgba(18,17,28,.74))}
+#mission,#haut,#zone,#vitesse,#invite,#suivant,#annonce,#dialogue,#menu section,#jeuF,#panier,#peine,.bulle,#jauges,.ct,.cz,.cf,#pause section,#titre section{background:var(--v);border:var(--vb);box-shadow:var(--vo);border-radius:var(--r);color:var(--ink);text-shadow:none}
+body.flou :is(#mission,#haut,#zone,#vitesse,#invite,#suivant,#annonce,#dialogue,#menu section,#jeuF,#panier,#peine,#jauges,.ct,.cz,.cf,#pause section,#titre section){backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25)}
+button{border-radius:14px;color:#2a1a08;background:linear-gradient(#ffd693,#f7ae4a);box-shadow:0 4px 18px rgba(255,176,74,.28),inset 0 1px 0 rgba(255,255,255,.5);transition:filter .15s,background-color .15s}button:hover{background:linear-gradient(#ffdfa8,#ffbb5e)}button:active{filter:brightness(.9)}button:focus-visible{outline:2px solid var(--cire);outline-offset:2px}
+button.alt,.cc button,.cz button,.cr button{background:rgba(255,244,230,.09);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,236,214,.12)}button.alt:hover,.cc button:hover,.cz button:hover,.cr button:hover{background:rgba(255,222,176,.2)}
+button[aria-pressed=true]{background:linear-gradient(#ffd693,#f7ae4a)!important;color:#2a1a08!important}
+kbd{background:rgba(255,244,230,.12);color:var(--ink);border-radius:7px;box-shadow:inset 0 0 0 1px rgba(255,236,214,.2),0 2px 0 rgba(0,0,0,.35);padding:2px 8px;margin-right:7px}
+#mission{padding:11px 18px 12px;max-width:min(52vw,380px)}#mission b{font-size:17px;margin-bottom:2px}#mission span{font-size:15px;font-weight:500}#chrono{font-size:26px!important}#chrono:empty{display:none}
+#haut{padding:9px 18px 10px}#argent{font:700 25px/1.15 Barlow,sans-serif;font-variant-numeric:tabular-nums;color:var(--cire)}#heure{font-size:14px;font-weight:500}
+#mini{border:3px solid rgba(255,240,222,.3);box-shadow:0 0 0 5px rgba(28,25,38,.72),0 0 0 6px rgba(255,236,214,.18),0 12px 34px rgba(10,6,20,.5)}
+#jauges{padding:9px 6px;border-radius:40px;margin-left:8px;bottom:calc(14px + var(--sab))}#ampoules{display:block;width:50px;height:150px}
+#zone{font-size:clamp(16px,2vw,21px);padding:9px 18px;border-radius:30px}#vitesse{padding:8px 18px 10px;bottom:calc(74px + var(--sab));font-variant-numeric:tabular-nums}#vitesse small{color:var(--cire)}
+#invite,#suivant{border-radius:30px;padding:10px 20px}#suivant{color:var(--cire)}
+#annonce{left:50%;right:auto;top:19%;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100% - 32px));padding:14px 30px 16px}#annonce b{font-size:clamp(21px,2.9vw,32px);color:var(--cire)}#annonce span{font-size:17px;font-weight:500}
+#dialogue{padding:18px 24px 14px}#dialogue b{color:var(--cire)}#dialogue p{font-weight:500}#dialogue small{color:rgba(251,244,234,.7)}
+.bulle{background:rgba(28,25,38,.88);border-radius:16px;font-weight:500;padding:6px 13px}
+#panier{border-radius:16px;padding:12px 16px}#peine{padding:10px 20px}#jeuF,#menu section{border-radius:24px}#menu section{padding:24px}#menu button{border-radius:14px}#menu button kbd{margin-right:6px}#jeuF.non{background:rgba(96,24,22,.92)}
+.ct{border-radius:18px;padding:8px 8px 8px 18px}.ct input{border-radius:12px}.cc button{background:rgba(28,25,38,.88)}.cc button[aria-pressed=true]{background:rgba(28,25,38,.88)!important;color:var(--ink)!important}.cr{margin-top:6px;border-radius:16px;overflow:hidden}.cr button{background:rgba(28,25,38,.95)}.cr button:hover{background:#4b3f4c}
+.cz{padding:6px;gap:5px}.cz button{border-radius:14px}#carte .ca{background:rgba(28,25,38,.82);border-radius:14px;padding:6px 13px}
+#tactile button{background:rgba(30,27,40,.66);border:1px solid rgba(255,236,214,.32);color:var(--ink);box-shadow:0 8px 22px rgba(10,6,20,.4),inset 0 1px 0 rgba(255,244,230,.2)}#tactile button:active{background:rgba(255,197,107,.5)}#tactile #tAct{width:78px;height:78px;right:calc(15px + var(--sar));background:linear-gradient(#ffd693,#f7ae4a)!important;color:#2a1a08!important}
+#manche{border:1px solid rgba(255,236,214,.4);background:rgba(30,27,40,.42)}#manche i{background:radial-gradient(circle at 40% 32%,#fff6e6,#eab672)}
+/* titre et pause */
+#titre,#pause{align-items:flex-start;gap:18px}#titre>:first-child,#pause>:first-child{margin-top:auto}#pause>:last-child{margin-bottom:auto}
+#titre{background:linear-gradient(100deg,rgba(24,18,34,.8) 0,rgba(34,22,40,.48) 42%,rgba(40,24,40,.08) 75%)}#titre h1{font-size:clamp(42px,7.4vw,84px);color:#fff3df;text-shadow:0 3px 0 rgba(40,20,30,.5),0 0 46px rgba(255,178,84,.45)}
+#titre section{width:min(600px,100%);padding:22px 24px;display:grid;gap:16px;flex:none}#titre section p{max-width:none;font-weight:500}#titre .mo{font-size:14px;opacity:.82}#titre .keys{max-width:none}#titre .row button{min-height:54px;font-size:19px;padding:0 34px}#titre small{max-width:900px;flex:none;font-weight:500;font-size:12.5px;line-height:1.45;opacity:.9;text-shadow:0 1px 3px rgba(20,10,20,.9)}
+details summary{cursor:pointer;font-size:16px;list-style:none;display:flex;align-items:center;gap:9px;min-height:32px}summary::-webkit-details-marker{display:none}summary::before{content:"";width:8px;height:8px;border:solid var(--cire);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}details[open] summary::before{transform:rotate(45deg)}details[open] .keys{margin-top:10px}summary:focus-visible{outline:2px solid var(--cire);outline-offset:3px;border-radius:6px}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:9px 18px;font-weight:500}
+#pause{background:rgba(20,15,28,.5);align-items:center;justify-content:flex-start}#pause section{width:min(880px,100%);padding:28px 30px;display:grid;gap:18px;border-radius:28px;flex:none}#pause h2{font-size:34px}#pause .tete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}#pause h3{margin:0 0 -6px;font:600 17px Barlow,sans-serif;color:var(--cire)}#tenues{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:9px}#tenues button{padding:0 12px;font-size:16px;min-height:46px}
+body.tac #mini{top:calc(104px + var(--sat));left:calc(20px + var(--sal))}body.tac #jauges{padding:6px 5px;left:calc(138px + var(--sal));top:calc(98px + var(--sat))}body.tac #ampoules{width:38px;height:114px}body.tac #vitesse{bottom:calc(74px + var(--sab))}body.tac #zone{right:auto;left:calc(16px + var(--sal));bottom:calc(16px + var(--sab))}body.tac #vitesse{right:auto;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--sab))}
+@media(max-height:430px){#annonce{padding:9px 22px 11px;top:13%}#annonce b{font-size:21px!important}#annonce span{font-size:15px}#tactile #tPause{top:calc(88px + var(--sat));right:calc(14px + var(--sar))}#tactile #tTel{top:calc(88px + var(--sat));right:calc(70px + var(--sar))}#titre h1 br{display:none}#titre h1{font-size:38px}}
+@media(max-width:600px){#mission{max-width:58vw;padding:9px 14px}#haut{padding:8px 13px}#argent{font-size:20px}#heure{font-size:13px}body.tac #mini{top:calc(132px + var(--sat))}body.tac #jauges{top:calc(126px + var(--sat))}#annonce{top:36%}#pause section,#titre section{padding:18px}#invite,#suivant{white-space:normal;width:max-content;max-width:62vw;text-align:center}}
+#jeu #annonce:has(b:empty){display:none}
+#jeu:has(~#pause:not([hidden]))>.hud,#jeu:has(~#pause:not([hidden])) #tactile,#jeu:has(~#dialogue:not([hidden])) :is(#zone,#tJump,#tCoup,#invite){visibility:hidden}
+@media(max-width:600px){body.tac :is(#invite,#suivant){bottom:calc(284px + var(--sab))}#tenues{grid-template-columns:1fr 1fr}#tenues button{font-size:15px;padding:0 6px}}
+@media(max-height:430px){#titre{gap:10px;padding-top:12px}#titre section{padding:14px 20px;gap:8px}#titre .mo{display:none}#titre .row button{min-height:46px}}
 </style>
 </head>
 <body>
 <canvas id="vue" tabindex="0" aria-label="Vue 3D du jeu"></canvas>
 <div id="titre">
-  <h1>Celeste<br>à Brest</h1>
+  <h1>Celeste <br>à Brest</h1>
+  <section>
   <p>Vis ta vie à Brest : un café en terrasse, un petit boulot, une tenue neuve. Ou fais des bêtises, et assume. Toute la ville est ouverte.</p>
-  <p style="font-size:.85em;opacity:.85">Gratuit, rien à installer. Premier chargement d’environ 75 Mo : mieux vaut être en Wi-Fi.</p>
+  <p class="mo">Gratuit, rien à installer. Premier chargement d’environ 75 Mo : mieux vaut être en Wi-Fi.</p>
+  <div class="row"><button id="jouer" disabled>Chargement de Brest…</button><button id="neuf" class="alt" hidden>Nouvelle partie</button></div>
+  <details><summary>Les commandes</summary>
   <div class="keys" id="aide">
     <span><kbd>ZQSD</kbd>ou flèches : bouger</span><span><kbd>Souris</kbd>regarder</span><span><kbd>Marcher</kbd>vers une porte : entrer, sortir</span><span><kbd>E</kbd>parler, s’asseoir, voiture</span><span><kbd>Maj</kbd>courir</span><span><kbd>Espace</kbd>sauter, frein à main</span><span><kbd>Clic</kbd>ou F : frapper</span><span><kbd>C</kbd>changer de tenue</span><span><kbd>M</kbd>carte</span><span><kbd>I</kbd>sac d’achats</span><span><kbd>T</kbd>téléphone, ma vie</span><span><kbd>V</kbd>danser</span><span><kbd>R</kbd>radio</span><span><kbd>B</kbd>ou clic droit : bloquer</span><span><kbd>Espace</kbd>en combat : rouler</span><span><kbd>X</kbd>fumer, éteindre</span><span><kbd>J</kbd>lancer un objet</span>
   </div>
-  <div class="row"><button id="jouer" disabled>Chargement de Brest…</button><button id="neuf" class="alt" hidden>Nouvelle partie</button></div>
+  </details>
+  </section>
   <small>Ciels : photos HDRI de <a href="https://polyhaven.com/hdris">Poly Haven</a> (CC0). Plan de la ville : © les contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps Foundation</a>. Relief et arbres : IGN, RGE ALTI et LiDAR HD. Arbres, arrêts, mobilier urbain et hauteurs : Brest métropole (<a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte 2.0</a>). Sols et toits : photographie aérienne 2023-2024 de Brest métropole (Licence Ouverte 2.0). Façades : photos de rue de Brest métropole, <a href="https://panoramax.fr">Panoramax</a> (Licence Ouverte 2.0). Personnages : <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a> (<a href="LICENCE-ROCKETBOX.txt">licence MIT</a>). Mouvements : Rocketbox et Quaternius. Voitures : Mint. Ciels et matières : Poly Haven, ambientCG. Tous libres (CC0).</small>
 </div>
 <div id="jeu" hidden>
@@ -104,7 +144,7 @@ body.tac #mini{bottom:auto;top:calc(112px + var(--sat));width:112px}body.tac #ja
 <div id="carte" hidden></div>
 <div id="menu" hidden><section><h2></h2><p></p><div></div></section></div>
 <div id="fondu"></div><div id="degats"></div>
-<div id="pause" hidden><h2>Pause</h2><div class="keys" id="aide2"></div><p>Tenue de Celeste</p><div class="row" id="tenues"></div><div class="row"><button id="reprendre">Reprendre</button><button id="son" class="alt">Son : activé</button><button id="sang" class="alt">Sang : oui</button></div></div>
+<div id="pause" hidden><section><div class="tete"><h2>Pause</h2><div class="row"><button id="reprendre">Reprendre</button><button id="son" class="alt">Son : activé</button><button id="sang" class="alt">Sang : oui</button></div></div><h3>Tenue de Celeste</h3><div id="tenues"></div><h3>Les commandes</h3><div class="keys" id="aide2"></div></section></div>
 <script src="js/three.js"></script>
 <script src="js/leger.js"></script>
 <script src="js/formes.js"></script>
@@ -116,6 +156,8 @@ body.tac #mini{bottom:auto;top:calc(112px + var(--sat));width:112px}body.tac #ja
 <script src="js/rails.js"></script>
 <script src="js/eaux.js"></script>
 <script src="js/ville.js"></script>
+<script src="js/vert.js"></script>
+<script src="js/vrai.js"></script>
 <script src="js/facades.js"></script>
 <script src="js/proc.js"></script>
 <script src="js/plaques.js"></script>

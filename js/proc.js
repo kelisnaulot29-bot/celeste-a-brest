@@ -223,6 +223,8 @@ function bowDe(P) { /* saillies posées une fois connus les voisins */
     P.cap ||= []; P.cap.push([p, P.y0 + P.gh, P.y0 + P.gh + nf * P.fh + .12]); }
 }
 function finProc(scene) {
+  /* les murs peints sont de vrais pignons : ni fenêtres ni balcons sous la fresque */
+  for (const [x, z] of MURSF) for (const P of PANS) { const dx = x - P.A[0], dz = z - P.A[1], s = dx * P.ux + dz * P.uz; if (s > -2 && s < P.w + 2 && Math.abs(dx * P.nx + dz * P.nz) < .7) { P.n = P.shop ? P.n : 0; P.bal = P.bow = P.veutBow = P.bq = P.mot = P.vol = 0; P.pb = -1; } }
   for (let i = 0, N = PANS.length; i < N; i++) { const P = PANS[i]; if (!P.cour) { let occ = 1e9; for (const t of [.2, .5, .8]) { let m = 0; const X = P.A[0] + P.ux * P.w * t, Z = P.A[1] + P.uz * P.w * t; for (const o of [.5, 1.8]) { const x = X + P.nx * o, z = Z + P.nz * o; for (const s of autour(x, z)) if (x > s.a && x < s.c && z > s.b && z < s.d && dedans(s.p, x, z)) m = Math.max(m, s.yt - P.y0); } occ = Math.min(occ, m); } P.occ = occ; if (occ > 1) { P.pb = -1; if (occ > P.gh) P.bal = 0; } if (occ > P.h * .8) P.cache = 1; }
     if (P.pb >= 0) { const s = P.mar + (P.pb + .5) * P.bw, y = sol(P.A[0] + P.ux * s + P.nx * .5, P.A[1] + P.uz * s + P.nz * .5); P.dy = y > -20 ? clamp(y - P.y0 + .1, -1.1, Math.max(0, P.gh - 2.75)) : 0; } P.sbs = P.k !== 3 && !P.cour ? 1 : 0; if (P.veutBow) bowDe(P); else P.bow = 0; }
   const n = PANS.length, hau = Math.max(1, Math.ceil(n / 204)), T = new Float32Array(1024 * hau * 4); PRC.vu = new Uint8Array(256 * Math.ceil(n / 256)); const lots = new Map();

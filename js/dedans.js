@@ -46,8 +46,8 @@ function pasDedans(dt) {
   P.mesh.position.set(INT.x, 0, INT.z); P.mesh.rotation.y = P.h; animPerson(P.mesh, v, dt, { pose: I.pose, garde: P.garde > 0 }); ombres[0].position.set(INT.x, .012, INT.z);
   if (vendeur && !pr) { const w = Math.atan2(INT.x, INT.z - 1.5); vendeur.rotation.y += angle(w, vendeur.rotation.y) * clamp(dt * 3, 0, 1); animPerson(vendeur, 0, dt, { repos: st.mode === 'menu' ? 'talk' : 'idle' }); ombres[1].position.set(0, .012, 1.5); }
   ombres[1].visible = !!vendeur || pr; ombres[2].visible = false;
-  if (!pr) { if (INT.z < -1.2 && I.t > 1.2) { inv = 'Sortir'; if (act) return sors(); } else if (I.menu && !I.pose) { inv = I.type === 'chambre' ? 'Que faire ?' : 'Parler'; if (act) I.menu(); } } else inv = pasPrison(dt, act);
-  montreInv(inv); if (I.t > .9 && !I.vu && I.menu) { I.vu = 1; if (st.mode === 'jeu') I.menu(); }
+  if (!pr) { if (INT.z < -1.2 && I.t > 1.2 && (act || v > .3 && Math.cos(P.h) < -.6)) return sors(); else if (I.menu && !I.pose) { inv = I.type === 'chambre' ? 'Que faire ?' : 'Parler'; if (act) I.menu(); } } else inv = pasPrison(dt, act);
+  montreInv(inv); 
   /* caméra dans la pièce */
   const T = PIECE[I.type] || [1.45, 1.75, 2.7], cp = Math.cos(pitch), e = .28, tx = INT.x - Math.cos(yaw) * e, tz = INT.z + Math.sin(yaw) * e; let D = pr ? 2.5 : 2.3; const dx = -Math.sin(yaw) * cp, dy = Math.sin(pitch), dz = -Math.cos(yaw) * cp; for (const [p, d, b] of [[tx, dx, T[0] - .25], [tz, dz, T[1] - .25]]) if (Math.abs(d) > .01) D = Math.min(D, ((d > 0 ? b : -b) - p) / d); if (dy > .01) D = Math.min(D, (T[2] - .3 - 1.45) / dy); D = Math.max(.7, D); cam.position.set(pr ? Math.max(tx + dx * D, tz + dz * D < .8 ? -.5 : -1.3) : tx + dx * D, clamp(1.45 + dy * D, .25, T[2] - .2), tz + dz * D); cam.lookAt(tx, 1.42, tz);
 }

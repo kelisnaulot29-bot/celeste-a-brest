@@ -44,7 +44,7 @@ const skyMat = new THREE.ShaderMaterial({
   float hz=smoothstep(-.012,.004,v.y);c+=sunC*(dq*bord*mix(260.,34.,bas)*tr*hz+(pow(s,2400.)*2.2+pow(s,300.)*.28+pow(s,40.)*.03)*(.25+.75*tr));
   if(v.y>.02&&night>.01){vec2 g=v.xz/(v.y+.3)*170.;float h=h2(floor(g)),r=length(fract(g)-.5);c+=step(.9962,h)*smoothstep(.32,.05,r)*night*(1.-hp)*(.3+.5*fract(h*917.))*smoothstep(.02,.25,v.y)*smoothstep(.05,.012,dot(c,vec3(.33)));}
   if(sol>.5)c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(1.01,1.,.985),.55)*1.22;
-  if(sol>.5&&v.y<0.)c=mix(hor*.5,vec3(.17,.16,.145)*(sunC.r*.6+dot(hor,vec3(.33))*1.),smoothstep(0.,-.25,v.y));
+  if(sol>.5&&v.y<.1)c=mix(c,mix(hor*.5,vec3(.17,.16,.145)*(sunC.r*.6+dot(hor,vec3(.33))*1.),smoothstep(0.,-.25,v.y)),smoothstep(.1,-.16,v.y));
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

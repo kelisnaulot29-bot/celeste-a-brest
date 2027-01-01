@@ -109,6 +109,7 @@ col=mix(col,col*.68,mouil*(1.-gV));diffuseColor.rgb=max(col,0.);rG=mix(mix(.93,.
     .replace('#include <color_fragment>', '').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rG;')
     .replace('#include <normal_fragment_maps>', `{vec3 Nw=inverseTransformDirection(normal,viewMatrix),T=vec3(-Nw.z,0.,Nw.x);float pr=1./(1.+ds*.04);vec2 q=vec2(dot(vW3.xz,normalize(T.xz+1e-5)),vW3.y);vec2 b=((texture2D(tRel,q*.9).xy*2.-1.)*.75+nB)*pr*(1.-gV);normal=normalize((viewMatrix*vec4(normalize(Nw+T*b.x+vec3(0.,1.,0.)*b.y),0.)).xyz);}`)
     .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=eV*vec3(1.,.78,.5);')
+    .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a=gV>.6?.75:1.;')
     .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor=mix(material.specularColor,vec3(.085),gV);'); };
 /* ---- les détails en relief : une seule matière, le numéro dit laquelle ---- */
 const M_E = 0, M_G = 1, M_F = 2, M_P = 3, M_V = 4, M_Z = 5, M_R = 6, M_L = 7, M_B = 8, M_H = 9;
@@ -126,6 +127,7 @@ diffuseColor.rgb=mix(col,col*.7,mouil*(1.-gV)*step(float(m),1.5));if(m<2)rG=mix(
     .replace('#include <color_fragment>', '').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rG;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mG;')
     .replace('#include <normal_fragment_maps>', `if(nY!=0.)normal=normalize(normal+(viewMatrix*vec4(0.,1.,0.,0.)).xyz*nY);if(m==0){vec2 b=(texture2D(tRel,vec2(vW3.x+vW3.z,vW3.y)*.9).xy*2.-1.)*.6/(1.+ds*.04);normal=normalize(normal+(viewMatrix*vec4(b.x,b.y,b.x,0.)).xyz);}if(gV>.5)normal=normalize(normal+(viewMatrix*vec4((vV.w-.5)*.03,(vV.z-.5)*.03,(vV.z-.5)*.03,0.)).xyz);`)
     .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=eV*vec3(1.,.78,.5);')
+    .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a=gV>.6?.75:1.;')
     .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nif(gV>.5)material.specularColor=vec3(.085);'); };
 
 /* ---- géométrie compacte, avec index ---- */

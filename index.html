@@ -112,11 +112,6 @@ body.tac #mini{top:calc(104px + var(--sat));left:calc(20px + var(--sal))}body.ta
 #jeu:has(~#pause:not([hidden]))>.hud,#jeu:has(~#pause:not([hidden])) #tactile,#jeu:has(~#dialogue:not([hidden])) :is(#zone,#tJump,#tCoup,#invite){visibility:hidden}
 @media(max-width:600px){body.tac :is(#invite,#suivant){bottom:calc(284px + var(--sab))}#tenues{grid-template-columns:1fr 1fr}#tenues button{font-size:15px;padding:0 6px}}
 @media(max-height:430px){#titre{gap:10px;padding-top:12px}#titre section{padding:14px 20px;gap:8px}#titre .mo{display:none}#titre .row button{min-height:46px}}
-/* ---- V14 : les techniques d'image, en grand en haut à gauche ---- */
-#tech{display:none;left:calc(20px + var(--sal));top:calc(14px + var(--sat));width:clamp(250px,25vw,400px);color:#fff;transition:opacity .35s;text-shadow:0 1px 14px rgba(20,10,24,.45),0 1px 2px rgba(20,10,24,.35)}body.tech #tech{display:block}body.dedans #tech{visibility:hidden}
-#techL{display:flex;align-items:center;gap:10px;font:600 13px/1 Inter,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}#techL i{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.36)}#techB{display:block;height:100%;border-radius:2px;background:#fff;transition:width .6s}
-#techT{display:block;margin-top:9px;font:700 clamp(30px,3.3vw,54px)/1.04 Inter,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em}
-body.tech:not(.dedans) #mission{top:calc(50px + 2.08*clamp(30px,3.3vw,54px) + var(--sat))}
 </style>
 </head>
 <body>
@@ -137,7 +132,6 @@ body.tech:not(.dedans) #mission{top:calc(50px + 2.08*clamp(30px,3.3vw,54px) + va
 </div>
 <div id="jeu" hidden>
   <canvas id="mini" class="hud" width="392" height="392"></canvas>
-  <div id="tech" class="hud"><div id="techL"><span id="techN"></span><i><b id="techB"></b></i><span>13</span></div><b id="techT"></b></div>
   <div id="mission" class="hud"><b id="mNom"></b><span id="mObj"></span><span id="chrono"></span></div>
   <div id="haut" class="hud"><div id="argent" class="big">0 €</div><div id="heure"></div></div>
   <div id="jauges" class="hud"><canvas id="ampoules" width="132" height="396" role="img"></canvas></div>
@@ -150,7 +144,7 @@ body.tech:not(.dedans) #mission{top:calc(50px + 2.08*clamp(30px,3.3vw,54px) + va
 <div id="carte" hidden></div>
 <div id="menu" hidden><section><h2></h2><p></p><div></div></section></div>
 <div id="fondu"></div><div id="degats"></div>
-<div id="pause" hidden><section><div class="tete"><h2>Pause</h2><div class="row"><button id="reprendre">Reprendre</button><button id="son" class="alt">Son : activé</button><button id="sang" class="alt">Sang : oui</button><button id="textes" class="alt">Textes : oui</button></div></div><h3>Tenue de Celeste</h3><div id="tenues"></div><h3>Les commandes</h3><div class="keys" id="aide2"></div></section></div>
+<div id="pause" hidden><section><div class="tete"><h2>Pause</h2><div class="row"><button id="reprendre">Reprendre</button><button id="son" class="alt">Son : activé</button><button id="sang" class="alt">Sang : oui</button></div></div><h3>Tenue de Celeste</h3><div id="tenues"></div><h3>Les commandes</h3><div class="keys" id="aide2"></div></section></div>
 <script src="js/three.js"></script>
 <script src="js/leger.js"></script>
 <script src="js/formes.js"></script>
@@ -198,6 +192,5 @@ body.tech:not(.dedans) #mission{top:calc(50px + 2.08*clamp(30px,3.3vw,54px) + va
 <script src="js/plan.js"></script>
 <script src="js/libre.js"></script>
 <script src="js/jeu.js"></script>
-<script src="js/technique.js"></script>
 </body>
 </html>
